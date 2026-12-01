@@ -1,0 +1,1033 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs,array}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\usepackage{pifont}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+% ---------- colours & boxes ----------
+\definecolor{taskc}{RGB}{35,65,125}
+\definecolor{theoc}{RGB}{25,115,85}
+\definecolor{resc}{RGB}{190,95,0}
+\colorlet{vfill}{blue!32}
+
+\newtcolorbox{assignment}[1]{enhanced,breakable,colback=taskc!4,colframe=taskc,
+  fonttitle=\bfseries,title={#1},left=6pt,right=6pt}
+\newtcolorbox{theory}[1][]{enhanced,breakable,colback=theoc!4,colframe=theoc,
+  fonttitle=\bfseries,title={Key theory and formulas#1},left=6pt,right=6pt}
+\newtcolorbox{result}{enhanced,colback=resc!6,colframe=resc,boxrule=0.7pt,
+  left=6pt,right=6pt,top=3pt,bottom=3pt}
+
+\newcommand{\orig}[1]{{\small\color{black!60}\textit{Original (PL):} #1}\par\smallskip}
+\newcommand{\by}[1]{\text{\small\color{theoc}[#1]}}
+\newcommand{\sd}{\ominus}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\eqdef}{\mathrel{\dot=}}
+
+% ---------- Venn diagram machinery ----------
+\def\vA{(-0.5,0.3) circle (0.85)}
+\def\vB{(0.5,0.3) circle (0.85)}
+\def\vC{(0,-0.55) circle (0.85)}
+\def\vU{(-1.6,-1.65) rectangle (1.6,1.4)}
+% three sets: #1 = filling code, #2 = caption
+\newcommand{\vennthree}[2]{%
+\begin{tikzpicture}[scale=0.62,baseline=(current bounding box.north)]
+  \begin{scope}#1\end{scope}
+  \draw[thick] \vA; \draw[thick] \vB; \draw[thick] \vC; \draw[gray] \vU;
+  \node at (-1.25,1.12) {\scriptsize $A$};
+  \node at (1.25,1.12) {\scriptsize $B$};
+  \node at (1.05,-1.35) {\scriptsize $C$};
+  \node[below] at (0,-1.65) {\footnotesize #2};
+\end{tikzpicture}}
+\def\wA{(-0.45,0) circle (0.8)}
+\def\wB{(0.45,0) circle (0.8)}
+\def\wU{(-1.55,-1.05) rectangle (1.55,1.05)}
+\newcommand{\venntwo}[2]{%
+\begin{tikzpicture}[scale=0.62,baseline=(current bounding box.north)]
+  \begin{scope}#1\end{scope}
+  \draw[thick] \wA; \draw[thick] \wB; \draw[gray] \wU;
+  \node at (-1.3,0.8) {\scriptsize $A$};
+  \node at (1.3,0.8) {\scriptsize $B$};
+  \node[below] at (0,-1.05) {\footnotesize #2};
+\end{tikzpicture}}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries Algebra --- List 2: Sets}\\[4pt]
+  {\large Worked solutions with theory and figures}\\[3pt]
+  {\small Problem sheet: I rok Fizyki (tok A), Dariusz Grech}
+\end{center}
+
+\tableofcontents
+\bigskip
+
+%=====================================================================
+\section*{0.\quad Toolkit used in every problem}
+\addcontentsline{toc}{section}{0.\quad Toolkit used in every problem}
+
+\subsection*{0.1\quad What it means for two sets to be equal}
+A set is completely determined by its elements. This is the \textbf{axiom of extensionality}:
+\[
+  A = B \quad\iff\quad \forall x\ \bigl(x\in A \iff x\in B\bigr).
+\]
+Equivalently, $A=B \iff (A\subseteq B \ \land\ B\subseteq A)$, where
+$A\subseteq B \iff \forall x\,(x\in A \Rightarrow x\in B)$ (``double inclusion'').
+
+So to prove an identity between two sets we take an \emph{arbitrary} object $x$ and show that the sentence
+``$x$ belongs to the left side'' is logically equivalent to ``$x$ belongs to the right side''.
+
+\subsection*{0.2\quad Dictionary: set operations $\leftrightarrow$ logical connectives}
+For a fixed object $x$ write $a :\equiv (x\in A)$, $b :\equiv (x\in B)$, $c :\equiv (x\in C)$. These are sentences that are either true (1) or false (0).
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lll}
+\toprule
+Set operation & Definition (membership) & Logical form\\
+\midrule
+union $A\cup B$ & $x\in A\cup B \iff x\in A \lor x\in B$ & $a\lor b$\\
+intersection $A\cap B$ & $x\in A\cap B \iff x\in A \land x\in B$ & $a\land b$\\
+difference $A-B$ & $x\in A-B \iff x\in A \land x\notin B$ & $a\land\lnot b$\\
+Cartesian product $A\times B$ & $(x,y)\in A\times B \iff x\in A \land y\in B$ & (two variables)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{The master method.} (1) Translate membership in each side into a logical formula in $a,b,c$.
+(2) Show the two formulas are equivalent using laws of logic. (3) Translate back. Because $x$ was arbitrary,
+extensionality gives equality of the sets.
+
+\subsection*{0.3\quad Laws of propositional logic (tautologies)}
+For arbitrary sentences $p,q,r$ (1 = true, 0 = false):
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Label & Name & Statement\\
+\midrule
+(L1) & commutativity & $p\lor q\iff q\lor p$, \quad $p\land q\iff q\land p$\\
+(L2) & associativity & $(p\lor q)\lor r\iff p\lor(q\lor r)$, \quad $(p\land q)\land r\iff p\land(q\land r)$\\
+(L3) & distributivity & $p\land(q\lor r)\iff(p\land q)\lor(p\land r)$, \quad $p\lor(q\land r)\iff(p\lor q)\land(p\lor r)$\\
+(L4) & De Morgan & $\lnot(p\lor q)\iff\lnot p\land\lnot q$, \quad $\lnot(p\land q)\iff\lnot p\lor\lnot q$\\
+(L5) & idempotence & $p\land p\iff p$, \quad $p\lor p\iff p$\\
+(L6) & complement & $p\land\lnot p\iff 0$, \quad $p\lor\lnot p\iff 1$\\
+(L7) & identity / domination & $p\land 1\iff p$, \ $p\lor 0\iff p$, \ $p\land 0\iff 0$, \ $p\lor 1\iff 1$\\
+(L8) & absorption & $p\lor(p\land q)\iff p$, \quad $p\land(p\lor q)\iff p$\\
+(L9) & double negation & $\lnot\lnot p\iff p$\\
+(L10) & case splitting & $p\iff (p\land q)\lor(p\land\lnot q)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Why a truth table is a complete proof.} A formula built from $n$ sentence variables can only take
+$2^n$ combinations of truth values. If two formulas agree in \emph{every} row of the table, they are equivalent ---
+there is nothing else that could happen. Each law above can be checked this way; we do so explicitly in the problems
+where it matters. (L10) follows from the others: $(p\land q)\lor(p\land\lnot q)\overset{\text{L3}}{\iff}p\land(q\lor\lnot q)\overset{\text{L6}}{\iff}p\land 1\overset{\text{L7}}{\iff}p$.
+
+%=====================================================================
+\newpage
+\section{Problem 1 --- commutativity, associativity, distributivity}
+
+\begin{assignment}{Problem 1 --- statement}
+\orig{Udowodnij, że dla dowolnych zbiorów $A$, $B$, $C$ zachodzi:}
+Prove that for arbitrary sets $A$, $B$, $C$:
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+  \item $A\cup B=B\cup A$, \quad $A\cap B=B\cap A$
+  \item $(A\cup B)\cup C=A\cup(B\cup C)$, \quad $(A\cap B)\cap C=A\cap(B\cap C)$
+  \item $A\cap(B\cup C)=(A\cap B)\cup(A\cap C)$
+  \item $A\cup(B\cap C)=(A\cup B)\cap(A\cup C)$
+\end{enumerate}
+\end{assignment}
+
+\begin{theory}
+\begin{itemize}[itemsep=1pt]
+  \item Extensionality: $X=Y\iff\forall x\,(x\in X\iff x\in Y)$.
+  \item $x\in A\cup B\iff a\lor b$, \quad $x\in A\cap B\iff a\land b$.
+  \item Logic laws: (L1) commutativity, (L2) associativity, (L3) distributivity.
+  \item Every set identity of this problem is the ``shadow'' of a law of logic: $\cup$ behaves like $\lor$, $\cap$ like $\land$.
+\end{itemize}
+\end{theory}
+
+\subsection*{(a) Commutativity}
+Let $x$ be arbitrary.
+\begin{align*}
+x\in A\cup B &\iff x\in A\lor x\in B && \by{def.\ of $\cup$}\\
+&\iff x\in B\lor x\in A && \by{L1}\\
+&\iff x\in B\cup A && \by{def.\ of $\cup$}
+\end{align*}
+Since $x$ was arbitrary, $A\cup B=B\cup A$. Replacing $\lor$ by $\land$ and $\cup$ by $\cap$ word for word gives $A\cap B=B\cap A$.
+
+\emph{Why (L1) holds:} ``$p$ or $q$'' and ``$q$ or $p$'' are true in exactly the same rows of a truth table ---
+the order in which we list the two sentences is irrelevant to whether at least one is true.
+
+\subsection*{(b) Associativity}
+\begin{align*}
+x\in(A\cup B)\cup C &\iff x\in A\cup B\ \lor\ x\in C && \by{def.\ of $\cup$}\\
+&\iff (a\lor b)\lor c && \by{def.\ of $\cup$}\\
+&\iff a\lor(b\lor c) && \by{L2}\\
+&\iff x\in A\ \lor\ x\in B\cup C \iff x\in A\cup(B\cup C). && \by{def.\ of $\cup$ twice}
+\end{align*}
+The same chain with $\land$/$\cap$ proves $(A\cap B)\cap C=A\cap(B\cap C)$.
+Consequence: brackets can be dropped, and we may write $A\cup B\cup C$ and $A\cap B\cap C$.
+
+\subsection*{(c) Distributivity of $\cap$ over $\cup$}
+\textbf{Method 1 (chain of equivalences).}
+\begin{align*}
+x\in A\cap(B\cup C) &\iff x\in A\ \land\ x\in B\cup C && \by{def.\ of $\cap$}\\
+&\iff a\land(b\lor c) && \by{def.\ of $\cup$}\\
+&\iff (a\land b)\lor(a\land c) && \by{L3}\\
+&\iff x\in A\cap B\ \lor\ x\in A\cap C && \by{def.\ of $\cap$}\\
+&\iff x\in(A\cap B)\cup(A\cap C). && \by{def.\ of $\cup$}
+\end{align*}
+
+\textbf{Proof of the law (L3) used above, by truth table:}
+\begin{center}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{ccc|cc|ccc}
+$a$ & $b$ & $c$ & $b\lor c$ & $a\land(b\lor c)$ & $a\land b$ & $a\land c$ & $(a\land b)\lor(a\land c)$\\ \hline
+1&1&1&1&\textbf{1}&1&1&\textbf{1}\\
+1&1&0&1&\textbf{1}&1&0&\textbf{1}\\
+1&0&1&1&\textbf{1}&0&1&\textbf{1}\\
+1&0&0&0&\textbf{0}&0&0&\textbf{0}\\
+0&1&1&1&\textbf{0}&0&0&\textbf{0}\\
+0&1&0&1&\textbf{0}&0&0&\textbf{0}\\
+0&0&1&1&\textbf{0}&0&0&\textbf{0}\\
+0&0&0&0&\textbf{0}&0&0&\textbf{0}
+\end{tabular}
+\end{center}
+The two bold columns coincide in all $2^3=8$ rows, so the formulas are equivalent.
+
+\textbf{Method 2 (double inclusion) --- the same fact, argued in words.}
+\begin{itemize}[itemsep=2pt]
+\item[$\subseteq$:] Let $x\in A\cap(B\cup C)$. Then $x\in A$ and ($x\in B$ or $x\in C$).
+ If $x\in B$, then $x\in A\cap B$; if $x\in C$, then $x\in A\cap C$. In either case $x\in(A\cap B)\cup(A\cap C)$.
+\item[$\supseteq$:] Let $x\in(A\cap B)\cup(A\cap C)$. If $x\in A\cap B$, then $x\in A$ and $x\in B\subseteq B\cup C$;
+ if $x\in A\cap C$, then $x\in A$ and $x\in C\subseteq B\cup C$. Either way $x\in A\cap(B\cup C)$.
+\end{itemize}
+
+\begin{figure}[h]
+\centering
+\vennthree{\fill[vfill]\vA;}{$A$}\hfill
+\vennthree{\fill[vfill]\vB;\fill[vfill]\vC;}{$B\cup C$}\hfill
+\vennthree{\clip\vA;\fill[vfill]\vB;\fill[vfill]\vC;}{$A\cap(B\cup C)$}\\[6pt]
+\vennthree{\clip\vA;\fill[vfill]\vB;}{$A\cap B$}\hfill
+\vennthree{\clip\vA;\fill[vfill]\vC;}{$A\cap C$}\hfill
+\vennthree{\clip\vA;\fill[vfill]\vB;\fill[vfill]\vC;}{$(A\cap B)\cup(A\cap C)$}
+\caption*{\small Problem 1(c). Top row builds the left side, bottom row the right side; the final pictures are identical.}
+\end{figure}
+
+\subsection*{(d) Distributivity of $\cup$ over $\cap$}
+\begin{align*}
+x\in A\cup(B\cap C) &\iff a\lor(b\land c) && \by{def.\ of $\cup$, $\cap$}\\
+&\iff (a\lor b)\land(a\lor c) && \by{L3, second form}\\
+&\iff x\in A\cup B\ \land\ x\in A\cup C\iff x\in(A\cup B)\cap(A\cup C). && \by{defs.}
+\end{align*}
+Truth-table check of the second form of (L3):
+\begin{center}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{ccc|cc|ccc}
+$a$ & $b$ & $c$ & $b\land c$ & $a\lor(b\land c)$ & $a\lor b$ & $a\lor c$ & $(a\lor b)\land(a\lor c)$\\ \hline
+1&1&1&1&\textbf{1}&1&1&\textbf{1}\\
+1&1&0&0&\textbf{1}&1&1&\textbf{1}\\
+1&0&1&0&\textbf{1}&1&1&\textbf{1}\\
+1&0&0&0&\textbf{1}&1&1&\textbf{1}\\
+0&1&1&1&\textbf{1}&1&1&\textbf{1}\\
+0&1&0&0&\textbf{0}&1&0&\textbf{0}\\
+0&0&1&0&\textbf{0}&0&1&\textbf{0}\\
+0&0&0&0&\textbf{0}&0&0&\textbf{0}
+\end{tabular}
+\end{center}
+
+\begin{figure}[h]
+\centering
+\vennthree{\fill[vfill]\vA;}{$A$}\hfill
+\vennthree{\clip\vB;\fill[vfill]\vC;}{$B\cap C$}\hfill
+\vennthree{\fill[vfill]\vA;\clip\vB;\fill[vfill]\vC;}{$A\cup(B\cap C)$}\\[6pt]
+\vennthree{\fill[vfill]\vA;\fill[vfill]\vB;}{$A\cup B$}\hfill
+\vennthree{\fill[vfill]\vA;\fill[vfill]\vC;}{$A\cup C$}\hfill
+\vennthree{\fill[vfill]\vA;\clip\vB;\fill[vfill]\vC;}{$(A\cup B)\cap(A\cup C)$}
+\caption*{\small Problem 1(d). The common part of $A\cup B$ and $A\cup C$ is all of $A$ plus the lens $B\cap C$.}
+\end{figure}
+
+\begin{result}
+\textbf{Summary.} $\cup$ and $\cap$ are commutative and associative, and each distributes over the other,
+because $\lor$ and $\land$ have exactly these properties.
+\end{result}
+
+%=====================================================================
+\newpage
+\section{Problem 2 --- De Morgan laws for set difference}
+
+\begin{assignment}{Problem 2 --- statement}
+\orig{Udowodnij, że dla dowolnych zbiorów $A$, $B$, $C$ zachodzi:}
+Prove that for arbitrary sets $A$, $B$, $C$:
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+  \item $A-(B\cup C)=(A-B)\cap(A-C)$
+  \item $A-(B\cap C)=(A-B)\cup(A-C)$
+  \item $A\cap(B-C)=(A\cap B)-(A\cap C)$
+\end{enumerate}
+\end{assignment}
+
+\begin{theory}
+\begin{itemize}[itemsep=1pt]
+  \item $x\in A-B\iff x\in A\land x\notin B\iff a\land\lnot b$.
+  \item $x\notin X$ is the negation of $x\in X$; so $x\notin B\cup C\iff\lnot(b\lor c)$ and $x\notin B\cap C\iff \lnot(b\land c)$.
+  \item (L4) De Morgan: $\lnot(p\lor q)\iff\lnot p\land\lnot q$, \ $\lnot(p\land q)\iff\lnot p\lor\lnot q$.
+  \item (L5) idempotence $p\iff p\land p$ lets us ``copy'' a condition so it can be shared between two brackets.
+  \item In words: ``not in ($B$ or $C$)'' means ``not in $B$ and not in $C$''; ``not in both'' means ``missing from at least one''.
+\end{itemize}
+\end{theory}
+
+\textbf{De Morgan laws, truth table proof:}
+\begin{center}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{cc|cc|cc}
+$p$ & $q$ & $\lnot(p\lor q)$ & $\lnot p\land\lnot q$ & $\lnot(p\land q)$ & $\lnot p\lor\lnot q$\\\hline
+1&1&\textbf{0}&\textbf{0}&\textbf{0}&\textbf{0}\\
+1&0&\textbf{0}&\textbf{0}&\textbf{1}&\textbf{1}\\
+0&1&\textbf{0}&\textbf{0}&\textbf{1}&\textbf{1}\\
+0&0&\textbf{1}&\textbf{1}&\textbf{1}&\textbf{1}
+\end{tabular}
+\end{center}
+
+\subsection*{(a)}
+\begin{align*}
+x\in A-(B\cup C) &\iff a\land\lnot(b\lor c) && \by{def.\ of $-$ and $\cup$}\\
+&\iff a\land(\lnot b\land\lnot c) && \by{L4}\\
+&\iff (a\land a)\land(\lnot b\land\lnot c) && \by{L5: $a\iff a\land a$}\\
+&\iff (a\land\lnot b)\land(a\land\lnot c) && \by{L1, L2: rearrange}\\
+&\iff x\in A-B\ \land\ x\in A-C\iff x\in (A-B)\cap(A-C). && \by{defs.}
+\end{align*}
+
+\subsection*{(b)}
+\begin{align*}
+x\in A-(B\cap C) &\iff a\land\lnot(b\land c) && \by{def.\ of $-$ and $\cap$}\\
+&\iff a\land(\lnot b\lor\lnot c) && \by{L4}\\
+&\iff (a\land\lnot b)\lor(a\land\lnot c) && \by{L3}\\
+&\iff x\in A-B\ \lor\ x\in A-C\iff x\in (A-B)\cup(A-C). && \by{defs.}
+\end{align*}
+
+\subsection*{(c)}
+\begin{align*}
+x\in(A\cap B)-(A\cap C) &\iff (a\land b)\land\lnot(a\land c) && \by{defs.}\\
+&\iff (a\land b)\land(\lnot a\lor\lnot c) && \by{L4}\\
+&\iff \bigl((a\land b)\land\lnot a\bigr)\lor\bigl((a\land b)\land\lnot c\bigr) && \by{L3}\\
+&\iff \bigl(b\land(a\land\lnot a)\bigr)\lor\bigl(a\land b\land\lnot c\bigr) && \by{L1, L2}\\
+&\iff (b\land 0)\lor(a\land b\land\lnot c)\iff 0\lor(a\land b\land\lnot c) && \by{L6, L7}\\
+&\iff a\land(b\land\lnot c) && \by{L7, L2}\\
+&\iff x\in A\ \land\ x\in B-C\iff x\in A\cap(B-C). && \by{defs.}
+\end{align*}
+Note the key idea: the branch ``$x\in A\cap B$ but $x\notin A$'' is self-contradictory, so it disappears.
+
+\begin{figure}[h]
+\centering
+\vennthree{\clip\vA;\fill[vfill]\vU;\fill[white]\vB;\fill[white]\vC;}{(a) $A-(B\cup C)$}\hfill
+\vennthree{\clip\vA;\fill[vfill]\vU;\begin{scope}\clip\vB;\fill[white]\vC;\end{scope}}{(b) $A-(B\cap C)$}\hfill
+\vennthree{\clip\vA;\clip\vB;\fill[vfill]\vU;\fill[white]\vC;}{(c) $A\cap(B-C)$}
+\caption*{\small Problem 2. The shaded region is the common value of both sides of each identity. In (a) only the part of $A$ outside both $B$ and $C$ survives; in (b) only the part of $A$ inside both $B$ and $C$ is removed.}
+\end{figure}
+
+\begin{result}
+\textbf{Summary.} Subtracting a union = intersecting the separate differences; subtracting an intersection =
+uniting the separate differences (De Morgan). Intersection distributes over difference.
+\end{result}
+
+%=====================================================================
+\newpage
+\section{Problem 3 --- symmetric difference}
+
+\begin{assignment}{Problem 3 --- statement}
+\orig{Różnicą symetryczną zbiorów $A$ i $B$ nazywamy zbiór $A\sd B\eqdef(A-B)\cup(B-A)$. Pokaż jego podstawowe własności poniżej:}
+The \emph{symmetric difference} of sets $A$ and $B$ is the set $A\sd B\eqdef(A-B)\cup(B-A)$.
+Show its basic properties:
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+  \item $A\sd B=B\sd A$
+  \item $A\sd B=(A\cup B)-(A\cap B)$
+  \item $(A\sd B)\sd C=A\sd(B\sd C)$
+\end{enumerate}
+\end{assignment}
+
+\begin{theory}
+\begin{itemize}[itemsep=1pt]
+  \item $x\in A\sd B\iff (a\land\lnot b)\lor(b\land\lnot a)$: $x$ is in \emph{exactly one} of the two sets.
+  \item \textbf{Exclusive or} (XOR): $p\oplus q\iff(p\land\lnot q)\lor(q\land\lnot p)$; it is true iff exactly one of $p,q$ is true.
+  Hence $x\in A\sd B\iff a\oplus b$.
+  \item XOR as arithmetic: if we treat truth values as numbers 0 and 1, then $p\oplus q = (p+q)\bmod 2$.
+  \item The symbol $\eqdef$ means ``is equal by definition''.
+\end{itemize}
+\end{theory}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{cc|cc|c}
+$a$ & $b$ & $a\land\lnot b$ & $b\land\lnot a$ & $a\oplus b$\\\hline
+1&1&0&0&\textbf{0}\\
+1&0&1&0&\textbf{1}\\
+0&1&0&1&\textbf{1}\\
+0&0&0&0&\textbf{0}
+\end{tabular}
+\qquad
+\venntwo{\fill[vfill,even odd rule]\wA\wB;}{$A\sd B$}
+\end{center}
+
+\subsection*{(a) Commutativity}
+\begin{align*}
+x\in A\sd B&\iff (a\land\lnot b)\lor(b\land\lnot a) && \by{definition}\\
+&\iff (b\land\lnot a)\lor(a\land\lnot b) && \by{L1}\\
+&\iff x\in B\sd A. && \by{definition with roles of $A,B$ swapped}
+\end{align*}
+
+\subsection*{(b) $A\sd B=(A\cup B)-(A\cap B)$}
+\begin{align*}
+x\in(A\cup B)-(A\cap B)&\iff (a\lor b)\land\lnot(a\land b) && \by{defs.}\\
+&\iff (a\lor b)\land(\lnot a\lor\lnot b) && \by{L4}\\
+&\iff \bigl(a\land(\lnot a\lor\lnot b)\bigr)\lor\bigl(b\land(\lnot a\lor\lnot b)\bigr) && \by{L3 (with L1)}\\
+&\iff (a\land\lnot a)\lor(a\land\lnot b)\lor(b\land\lnot a)\lor(b\land\lnot b) && \by{L3, L2}\\
+&\iff 0\lor(a\land\lnot b)\lor(b\land\lnot a)\lor 0 && \by{L6}\\
+&\iff (a\land\lnot b)\lor(b\land\lnot a)\iff x\in A\sd B. && \by{L7}
+\end{align*}
+\emph{Intuition:} ``in at least one of the sets, but not in both'' is the same as ``in exactly one''.
+
+\begin{center}
+\venntwo{\fill[vfill]\wA;\fill[vfill]\wB;}{$A\cup B$}\qquad
+\venntwo{\clip\wA;\fill[vfill]\wB;}{$A\cap B$}\qquad
+\venntwo{\fill[vfill,even odd rule]\wA\wB;}{$(A\cup B)-(A\cap B)$}
+\end{center}
+
+\subsection*{(c) Associativity}
+By the theory box, $x\in X\sd Y\iff (x\in X)\oplus(x\in Y)$ for any sets $X,Y$. Apply it twice:
+\begin{align*}
+x\in(A\sd B)\sd C&\iff (x\in A\sd B)\oplus c\iff (a\oplus b)\oplus c,\\
+x\in A\sd(B\sd C)&\iff a\oplus(x\in B\sd C)\iff a\oplus(b\oplus c).
+\end{align*}
+So it remains to prove that XOR is associative. Truth table:
+\begin{center}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{ccc|cc|cc|c}
+$a$ & $b$ & $c$ & $a\oplus b$ & $(a\oplus b)\oplus c$ & $b\oplus c$ & $a\oplus(b\oplus c)$ & \# of 1's among $a,b,c$\\\hline
+1&1&1&0&\textbf{1}&0&\textbf{1}&3\\
+1&1&0&0&\textbf{0}&1&\textbf{0}&2\\
+1&0&1&1&\textbf{0}&1&\textbf{0}&2\\
+1&0&0&1&\textbf{1}&0&\textbf{1}&1\\
+0&1&1&1&\textbf{0}&0&\textbf{0}&2\\
+0&1&0&1&\textbf{1}&1&\textbf{1}&1\\
+0&0&1&0&\textbf{1}&1&\textbf{1}&1\\
+0&0&0&0&\textbf{0}&0&\textbf{0}&0
+\end{tabular}
+\end{center}
+The bold columns agree in all 8 rows, hence $(A\sd B)\sd C=A\sd(B\sd C)$.
+
+\emph{Algebraic proof (alternative).} With $p\oplus q=(p+q)\bmod 2$:
+$(a\oplus b)\oplus c=\bigl((a+b)\bmod 2+c\bigr)\bmod 2=(a+b+c)\bmod 2$, and in the same way
+$a\oplus(b\oplus c)=(a+b+c)\bmod 2$. Ordinary addition is associative, so both sides agree.
+
+\emph{Meaning:} $x\in A\sd B\sd C$ iff $x$ lies in an \textbf{odd} number of the sets $A,B,C$ (last column of the table).
+
+\begin{center}
+\vennthree{\fill[vfill,even odd rule]\vA\vB;}{$A\sd B$}\qquad
+\vennthree{\fill[vfill]\vC;}{$C$}\qquad
+\vennthree{\fill[vfill,even odd rule]\vA\vB\vC;}{$(A\sd B)\sd C=A\sd(B\sd C)$}
+\end{center}
+In the last picture the regions lying in exactly one set, and the centre (in all three), are shaded; the regions in exactly two sets are not.
+
+\begin{result}
+\textbf{Summary.} $\sd$ is the set version of XOR. It is commutative, equals ``union minus intersection'', and is associative;
+$A_1\sd\cdots\sd A_n$ consists of the points lying in an odd number of the sets.
+\end{result}
+
+%=====================================================================
+\newpage
+\section{Problem 4 --- Cartesian product}
+
+\begin{assignment}{Problem 4 --- statement}
+\orig{Pokaż własności iloczynu kartezjańskiego zbiorów:}
+Show the following properties of the Cartesian product of sets:
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+  \item $(A\cup B)\times C=(A\times C)\cup(B\times C)$
+  \item $C\times(A\cup B)=(C\times A)\cup(C\times B)$
+  \item $C\times(A-B)=(C\times A)-(C\times B)$
+  \item $(A\cap B)\times C=(A\times C)\cap(B\times C)$
+  \item $C\times(A\cap B)=(C\times A)\cap(C\times B)$
+\end{enumerate}
+\end{assignment}
+
+\begin{theory}
+\begin{itemize}[itemsep=1pt]
+  \item $X\times Y=\{(x,y): x\in X,\ y\in Y\}$, i.e.\ $(x,y)\in X\times Y\iff x\in X\land y\in Y$.
+  \item Ordered pairs: $(x,y)=(x',y')\iff x=x'\land y=y'$. Order matters: in general $X\times Y\neq Y\times X$
+  (e.g.\ $\{1\}\times\{2\}=\{(1,2)\}\neq\{(2,1)\}=\{2\}\times\{1\}$). That is why (a) and (b), and (d) and (e), are proved separately.
+  \item Every element of each side is an ordered pair, so it suffices to test an arbitrary pair $(x,y)$.
+  \item Logic used: (L1)--(L7). Geometric picture: if $X,Y\subseteq\R$, then $X\times Y$ is a ``rectangle'' in the plane.
+\end{itemize}
+\end{theory}
+
+Throughout, $(x,y)$ is an arbitrary ordered pair.
+
+\subsection*{(a)}
+\begin{align*}
+(x,y)\in(A\cup B)\times C&\iff x\in A\cup B\ \land\ y\in C && \by{def.\ of $\times$}\\
+&\iff (x\in A\lor x\in B)\land y\in C && \by{def.\ of $\cup$}\\
+&\iff (x\in A\land y\in C)\lor(x\in B\land y\in C) && \by{L3 with L1}\\
+&\iff (x,y)\in A\times C\ \lor\ (x,y)\in B\times C && \by{def.\ of $\times$}\\
+&\iff (x,y)\in(A\times C)\cup(B\times C). && \by{def.\ of $\cup$}
+\end{align*}
+
+\subsection*{(b)}
+\begin{align*}
+(x,y)\in C\times(A\cup B)&\iff x\in C\land(y\in A\lor y\in B)\\
+&\iff (x\in C\land y\in A)\lor(x\in C\land y\in B) && \by{L3}\\
+&\iff (x,y)\in(C\times A)\cup(C\times B).
+\end{align*}
+
+\subsection*{(c)}
+\begin{align*}
+&(x,y)\in(C\times A)-(C\times B)\\
+&\quad\iff (x\in C\land y\in A)\land\lnot(x\in C\land y\in B) && \by{defs.}\\
+&\quad\iff (x\in C\land y\in A)\land(x\notin C\lor y\notin B) && \by{L4}\\
+&\quad\iff (x\in C\land y\in A\land x\notin C)\lor(x\in C\land y\in A\land y\notin B) && \by{L3}\\
+&\quad\iff 0\lor\bigl(x\in C\land (y\in A\land y\notin B)\bigr) && \by{L6 for $x\in C\land x\notin C$; L7}\\
+&\quad\iff x\in C\land y\in A-B\iff (x,y)\in C\times(A-B). && \by{defs.}
+\end{align*}
+
+\subsection*{(d)}
+\begin{align*}
+(x,y)\in(A\times C)\cap(B\times C)&\iff (x\in A\land y\in C)\land(x\in B\land y\in C)\\
+&\iff (x\in A\land x\in B)\land(y\in C\land y\in C) && \by{L1, L2}\\
+&\iff x\in A\cap B\land y\in C && \by{L5}\\
+&\iff (x,y)\in(A\cap B)\times C.
+\end{align*}
+
+\subsection*{(e)}
+\begin{align*}
+(x,y)\in(C\times A)\cap(C\times B)&\iff (x\in C\land y\in A)\land(x\in C\land y\in B)\\
+&\iff (x\in C\land x\in C)\land(y\in A\land y\in B) && \by{L1, L2}\\
+&\iff x\in C\land y\in A\cap B\iff (x,y)\in C\times(A\cap B). && \by{L5}
+\end{align*}
+
+\subsection*{Visual examples (subsets of the real line)}
+\begin{center}
+\begin{tikzpicture}[scale=0.72]
+  % (a): A=[1,3], B=[2,5] on x-axis, C=[1,2.5] on y-axis
+  \draw[-{Stealth}] (0,0)--(6,0) node[right]{\small $x$};
+  \draw[-{Stealth}] (0,0)--(0,3.6) node[above]{\small $y$};
+  \fill[blue!30,opacity=.7] (1,1) rectangle (3,2.5);
+  \fill[orange!50,opacity=.6] (2,1) rectangle (5,2.5);
+  \draw (1,1) rectangle (5,2.5);
+  \draw[very thick,blue!70!black] (1,-0.3)--(3,-0.3) node[left,pos=0]{\small $A$};
+  \draw[very thick,orange!80!black] (2,-0.75)--(5,-0.75) node[right,pos=1]{\small $B$};
+  \draw[very thick,teal] (-0.3,1)--(-0.3,2.5) node[midway,left]{\small $C$};
+  \node at (1.6,1.75) {\scriptsize $A\!\times\! C$};
+  \node at (4.2,1.75) {\scriptsize $B\!\times\! C$};
+  \node[above] at (3,2.5) {\small $(A\cup B)\times C$};
+  \node[align=center] at (3,-1.7) {\small (a) the two rectangles together\\ \small fill $(A\cup B)\times C$};
+\end{tikzpicture}\hspace{0.3cm}
+\begin{tikzpicture}[scale=0.72]
+  % (c): C=[1,3] on x-axis, A=[1,4], B=[2.5,5] on y-axis
+  \draw[-{Stealth}] (0,0)--(4.4,0) node[right]{\small $x$};
+  \draw[-{Stealth}] (0,0)--(0,5.6) node[above]{\small $y$};
+  \fill[blue!30] (1,1) rectangle (3,2.5);
+  \fill[red!15] (1,2.5) rectangle (3,5);
+  \draw (1,1) rectangle (3,4);
+  \draw[dashed] (1,2.5)--(3,2.5);
+  \draw[very thick,teal] (1,-0.3)--(3,-0.3) node[midway,below]{\small $C$};
+  \draw[very thick,blue!70!black] (-0.3,1)--(-0.3,4) node[below,pos=0]{\small $A$};
+  \draw[very thick,red!70!black] (-0.9,2.5)--(-0.9,5) node[above,pos=1]{\small $B$};
+  \node at (2,1.75) {\scriptsize $C\!\times\!(A\!-\!B)$};
+  \node at (2,4.5) {\scriptsize $C\times B$};
+  \node[align=center] at (2,-1.7) {\small (c) remove $C\times B$\\ \small from $C\times A$};
+\end{tikzpicture}
+\end{center}
+Left: $A=[1,3]$, $B=[2,5]$, $C=[1,2.5]$. Right: $C=[1,3]$, $A=[1,4]$, $B=[2.5,5]$; what is left of $C\times A$ after removing $C\times B$ is
+$[1,3]\times[1,2.5)=C\times(A-B)$ (the dashed edge $y=2.5$ is excluded since $2.5\in B$).
+
+\begin{result}
+\textbf{Summary.} The Cartesian product distributes over $\cup$, $\cap$ and $-$ in each factor separately.
+The proofs are the same logic laws as before, applied to the coordinate in which the sets differ.
+\end{result}
+
+%=====================================================================
+\newpage
+\section{Problem 5 --- absorption and related identities}
+
+\begin{assignment}{Problem 5 --- statement}
+\orig{Pokaż, że:}
+Show that:
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+  \item $A\cup(A\cap B)=A$
+  \item $(A\cap B)\cup B=B$
+  \item $A-(A-B)=A\cap B$
+  \item $(A\cap B)\cup(A-B)=A$
+  \item $A-B=A-(A\cap B)$
+  \item $(A\cup B)-C=(A-C)\cup(B-C)$
+\end{enumerate}
+\end{assignment}
+
+\begin{theory}
+\begin{itemize}[itemsep=1pt]
+  \item (L8) absorption: $p\lor(p\land q)\iff p$. Algebraic proof:
+  $p\lor(p\land q)\overset{\text{L7}}{\iff}(p\land 1)\lor(p\land q)\overset{\text{L3}}{\iff}p\land(1\lor q)\overset{\text{L7}}{\iff}p\land 1\overset{\text{L7}}{\iff}p$.
+  \item Set version of absorption: if $X\subseteq Y$, then $X\cup Y=Y$ and $X\cap Y=X$. Since $A\cap B\subseteq A$ and $A\cap B\subseteq B$, (a) and (b) follow.
+  \item $\lnot(a\land\lnot b)\iff\lnot a\lor b$ (De Morgan + double negation, L4, L9).
+  \item (L10) case splitting: $a\iff(a\land b)\lor(a\land\lnot b)$ --- every element of $A$ is either in $B$ or not.
+\end{itemize}
+\end{theory}
+
+\subsection*{(a)}
+\[
+x\in A\cup(A\cap B)\iff a\lor(a\land b)\overset{\text{L8}}{\iff}a\iff x\in A.
+\]
+Truth-table proof of (L8): \quad
+\begin{tabular}{cc|cc}
+$a$&$b$&$a\land b$&$a\lor(a\land b)$\\\hline
+1&1&1&\textbf{1}\\ 1&0&0&\textbf{1}\\ 0&1&0&\textbf{0}\\ 0&0&0&\textbf{0}
+\end{tabular}
+\quad --- the bold column equals the $a$ column.
+
+\subsection*{(b)}
+\[
+x\in(A\cap B)\cup B\iff (a\land b)\lor b\overset{\text{L1}}{\iff}b\lor(b\land a)\overset{\text{L8}}{\iff}b\iff x\in B.
+\]
+
+\subsection*{(c)}
+\begin{align*}
+x\in A-(A-B)&\iff a\land\lnot(a\land\lnot b) && \by{def.\ of $-$ twice}\\
+&\iff a\land(\lnot a\lor\lnot\lnot b) \iff a\land(\lnot a\lor b) && \by{L4, L9}\\
+&\iff (a\land\lnot a)\lor(a\land b) && \by{L3}\\
+&\iff 0\lor(a\land b)\iff a\land b\iff x\in A\cap B. && \by{L6, L7}
+\end{align*}
+\emph{In words:} from $A$ remove everything of $A$ that is \emph{not} in $B$; what remains is the part of $A$ that \emph{is} in $B$.
+
+\subsection*{(d)}
+\begin{align*}
+x\in(A\cap B)\cup(A-B)&\iff (a\land b)\lor(a\land\lnot b) && \by{defs.}\\
+&\iff a\land(b\lor\lnot b)\iff a\land 1\iff a\iff x\in A. && \by{L3, L6, L7}
+\end{align*}
+This is (L10): $A$ splits into two disjoint pieces --- the part inside $B$ and the part outside $B$.
+
+\subsection*{(e)}
+\begin{align*}
+x\in A-(A\cap B)&\iff a\land\lnot(a\land b)\iff a\land(\lnot a\lor\lnot b) && \by{L4}\\
+&\iff (a\land\lnot a)\lor(a\land\lnot b)\iff 0\lor(a\land\lnot b) && \by{L3, L6}\\
+&\iff a\land\lnot b\iff x\in A-B. && \by{L7}
+\end{align*}
+\emph{Intuition:} removing from $A$ the points of $B$ is the same as removing only those points of $B$ that actually lie in $A$.
+
+\subsection*{(f)}
+\begin{align*}
+x\in(A\cup B)-C&\iff (a\lor b)\land\lnot c && \by{defs.}\\
+&\iff (a\land\lnot c)\lor(b\land\lnot c) && \by{L3 with L1}\\
+&\iff x\in A-C\ \lor\ x\in B-C\iff x\in(A-C)\cup(B-C). && \by{defs.}
+\end{align*}
+
+\begin{figure}[h]
+\centering
+\venntwo{\clip\wA;\fill[vfill]\wU;\fill[white]\wB;}{$A-B$}\hfill
+\venntwo{\clip\wA;\fill[vfill]\wB;}{(c) $A-(A-B)$}\hfill
+\venntwo{\clip\wA;\fill[vfill]\wB;\fill[orange!45]\wU;\fill[vfill]\wB;}{(d) $\textcolor{blue!60!black}{A\cap B}\ \cup\ \textcolor{orange!80!black}{A-B}$}\hfill
+\vennthree{\fill[vfill]\vA;\fill[vfill]\vB;\fill[white]\vC;}{(f) $(A\cup B)-C$}
+\caption*{\small Problem 5. (c): removing $A-B$ from $A$ leaves the lens $A\cap B$. (d): $A$ is split into two disjoint coloured pieces. (f): both sides are ``$A$ or $B$, but outside $C$''.}
+\end{figure}
+
+\begin{result}
+\textbf{Summary.} (a),(b) absorption; (c),(e) a double difference collapses through De Morgan and $a\land\lnot a\iff 0$;
+(d) partition of $A$ by $B$; (f) difference distributes over union from the right.
+\end{result}
+
+%=====================================================================
+\newpage
+\section{Problem 6 --- logical analysis of propositional forms}
+
+\begin{assignment}{Problem 6 --- statement}
+\orig{Dokonaj rozbioru logicznego poniższych form zdaniowych zmiennych rzeczywistych $x$ i $y$, a następnie wskazując na odpowiednie prawa logiki określ dla jakich wartości tych zmiennych formy stają się zdaniami prawdziwymi:}
+Perform a logical analysis of the following propositional forms in the real variables $x$ and $y$; then, pointing to the appropriate laws of logic,
+determine for which values of the variables the forms become true sentences:
+\[
+\text{(a)}\ \ \bigl||x-2|+1\bigr|<|x|\qquad\qquad
+\text{(b)}\ \begin{cases}xy-2x-2+y=0\\ \bigl|x-|x|\bigr|=y\end{cases}
+\]
+\[
+\text{(c)}\ \begin{cases}x^2-4y^2=0\\ \bigl||x+1|-|y+1|\bigr|>1\end{cases}\qquad\qquad
+\text{(d)}\ \begin{cases}|x+2y-1|=4\\ |x|+|y|=2\end{cases}
+\]
+\end{assignment}
+
+\begin{theory}
+\begin{itemize}[itemsep=2pt]
+  \item A \textbf{propositional form} (\emph{forma zdaniowa}) is an expression with free variables that becomes a true or false sentence
+  once numbers are substituted. ``Logical analysis'' means writing it as elementary forms joined by $\land,\lor,\lnot$.
+  \item A \textbf{system} of conditions is a conjunction: $\begin{cases}\varphi_1\\ \varphi_2\end{cases}\iff \varphi_1\land\varphi_2$.
+  \item Absolute value (definition by cases): $|t|=\begin{cases}t,& t\ge 0\\ -t,& t<0\end{cases}$, so
+  $\ \ |t|=s \iff s\ge 0\land(t=s\lor t=-s)$,
+  $\ \ |t|<s\iff -s<t<s$,
+  $\ \ |t|>s\iff t>s\lor t<-s$.
+  \item Zero product: $u\cdot v=0\iff u=0\lor v=0$.
+  \item (L10) case splitting $p\iff(p\land q)\lor(p\land\lnot q)$: it lets us divide the real line into intervals on which each $|\cdot|$ has a fixed sign.
+  \item (L3) distributivity: $(P\lor Q)\land(R\lor S)\iff(P\land R)\lor(P\land S)\lor(Q\land R)\lor(Q\land S)$.
+  \item (L6)+(L7): a branch containing contradictory conditions (e.g.\ $x=-1\land x\ge 0$) is equivalent to $0$ and can be deleted from a disjunction.
+  \item Substitution of equals: $(x=u\land\psi(x))\iff(x=u\land\psi(u))$.
+\end{itemize}
+\end{theory}
+
+%--------------------------------------------------
+\subsection*{(a)\quad $\bigl||x-2|+1\bigr|<|x|$}
+
+\textbf{Step 1 --- simplify the outer absolute value.} For every $x$, $|x-2|\ge 0$, so $|x-2|+1\ge 1>0$ and by definition of $|\cdot|$:
+\[
+\bigl||x-2|+1\bigr|=|x-2|+1.\qquad\text{Hence}\quad \varphi(x)\iff |x-2|+1<|x|.
+\]
+
+\textbf{Step 2 --- logical analysis (case splitting).} $|x|$ changes formula at $x=0$ and $|x-2|$ at $x=2$.
+Applying (L10) with $q:\ x<0$ and then with $q:\ x<2$:
+\[
+\varphi(x)\iff \underbrace{(x<0\land\varphi)}_{\text{I}}\ \lor\ \underbrace{(0\le x<2\land\varphi)}_{\text{II}}\ \lor\ \underbrace{(x\ge 2\land\varphi)}_{\text{III}}.
+\]
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{llll}
+\toprule
+Case & $|x-2|$, $|x|$ & Inequality becomes & Result\\
+\midrule
+I: $x<0$ & $2-x$, \ $-x$ & $3-x<-x\iff 3<0$ (false) & $x<0\land 0\iff 0$\\
+II: $0\le x<2$ & $2-x$, \ $x$ & $3-x<x\iff x>\tfrac32$ & $\tfrac32<x<2$\\
+III: $x\ge 2$ & $x-2$, \ $x$ & $x-1<x\iff -1<0$ (true) & $x\ge 2\land 1\iff x\ge 2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Step 3 --- combine.} $\varphi(x)\iff 0\lor\bigl(\tfrac32<x<2\bigr)\lor(x\ge 2)\iff x>\tfrac32$ \ \by{L7, union of adjacent intervals}.
+
+\begin{result}
+\textbf{Answer (a):} the form is a true sentence exactly for $x\in\left(\tfrac32,\ \infty\right)$.
+\end{result}
+\emph{Check:} $x=\tfrac32$: left side $=\tfrac12+1=\tfrac32$, not $<\tfrac32$ (boundary excluded). $x=3$: $2<3$ \checkmark. $x=-1$: $4<1$ false \checkmark.
+
+\emph{Geometric meaning:} $|x-2|$ is the distance from $x$ to $2$ and $|x|$ the distance from $x$ to $0$. We need
+``distance to 2, plus 1'' to be smaller than ``distance to 0''.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12cm,height=6cm,axis lines=middle,xmin=-2.5,xmax=5.5,ymin=-0.6,ymax=5.6,
+  xlabel=$x$,samples=300,domain=-2.5:5.5,xtick={-2,-1,1.5,2,3,4,5},xticklabels={$-2$,$-1$,$\frac32$,$2$,$3$,$4$,$5$},
+  axis on top,legend style={at={(1.03,1)},anchor=north west,font=\small}]
+  \fill[green!12] (axis cs:1.5,-0.6) rectangle (axis cs:5.5,5.6);
+  \addplot[thick,blue] {abs(x-2)+1}; \addlegendentry{$y=\bigl||x-2|+1\bigr|$}
+  \addplot[thick,red] {abs(x)}; \addlegendentry{$y=|x|$}
+  \draw[ultra thick,green!50!black] (axis cs:1.5,0)--(axis cs:5.5,0);
+  \node[circle,draw=green!50!black,fill=white,inner sep=1.6pt] at (axis cs:1.5,0) {};
+  \node[circle,fill=black,inner sep=1.2pt] at (axis cs:1.5,1.5) {};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The solution set (green) is where the red graph lies strictly above the blue one. For $x\ge2$ the two graphs are parallel lines ($y=x-1$ and $y=x$).
+
+%--------------------------------------------------
+\subsection*{(b)\quad $\begin{cases}xy-2x-2+y=0\\ \bigl|x-|x|\bigr|=y\end{cases}$}
+
+\textbf{Logical analysis.} The system is $\varphi_1(x,y)\land\varphi_2(x,y)$.
+
+\textbf{First equation.} Group and factor:
+$xy-2x-2+y=y(x+1)-2(x+1)=(x+1)(y-2)$. By the zero-product law,
+\[
+\varphi_1\iff (x+1)(y-2)=0\iff \underbrace{x=-1}_{P}\ \lor\ \underbrace{y=2}_{Q}.
+\]
+
+\textbf{Second equation.} Case split on the sign of $x$ (L10):
+\begin{itemize}[itemsep=1pt]
+  \item $x\ge 0$: $|x|=x$, so $|x-x|=|0|=0$, and $\varphi_2\iff y=0$.
+  \item $x<0$: $|x|=-x$, so $|x-(-x)|=|2x|=-2x$ (because $2x<0$), and $\varphi_2\iff y=-2x$.
+\end{itemize}
+\[
+\varphi_2\iff\underbrace{(x\ge 0\land y=0)}_{R}\ \lor\ \underbrace{(x<0\land y=-2x)}_{S}.
+\]
+
+\textbf{Combine by distributivity (L3).}
+$\varphi_1\land\varphi_2\iff(P\lor Q)\land(R\lor S)\iff(P\land R)\lor(P\land S)\lor(Q\land R)\lor(Q\land S)$.
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lll}
+\toprule
+Branch & Conditions & Value\\
+\midrule
+$P\land R$ & $x=-1\land x\ge 0\land y=0$ & contradictory ($-1\ge 0$ is false) $\Rightarrow 0$\\
+$P\land S$ & $x=-1\land x<0\land y=-2x$ & $x=-1,\ y=2$\\
+$Q\land R$ & $y=2\land x\ge 0\land y=0$ & contradictory ($2=0$ is false) $\Rightarrow 0$\\
+$Q\land S$ & $y=2\land x<0\land 2=-2x$ & $x=-1,\ y=2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+By (L7) the false branches drop out, and the two remaining branches give the same point (L5: $p\lor p\iff p$).
+
+\begin{result}
+\textbf{Answer (b):} the only solution is $(x,y)=(-1,\,2)$.
+\end{result}
+\emph{Check:} $(-1)\cdot 2-2(-1)-2+2=-2+2-2+2=0$ \checkmark; \ $\bigl|-1-|-1|\bigr|=|-2|=2=y$ \checkmark.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=9cm,height=6.5cm,axis lines=middle,xmin=-3,xmax=3,ymin=-1,ymax=5,xlabel=$x$,ylabel=$y$,
+  legend style={at={(1.02,1)},anchor=north west,font=\small}]
+  \addplot[thick,blue] coordinates {(-1,-1) (-1,5)}; \addlegendentry{$x=-1$}
+  \addplot[thick,blue,dashed] coordinates {(-3,2) (3,2)}; \addlegendentry{$y=2$}
+  \addplot[very thick,red,domain=-3:3,samples=301] {abs(x-abs(x))}; \addlegendentry{$y=\bigl|x-|x|\bigr|$}
+  \node[circle,fill=black,inner sep=2pt,label={[font=\small]above right:$(-1,2)$}] at (axis cs:-1,2) {};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Blue: solutions of the first equation (two lines). Red: solutions of the second (half-line $y=0$, $x\ge0$, and ray $y=-2x$, $x<0$). They meet at one point.
+
+%--------------------------------------------------
+\subsection*{(c)\quad $\begin{cases}x^2-4y^2=0\\ \bigl||x+1|-|y+1|\bigr|>1\end{cases}$}
+
+\textbf{First equation.} Difference of squares: $x^2-4y^2=(x-2y)(x+2y)$, so
+\[
+\varphi_1\iff x=2y\ \lor\ x=-2y\qquad\text{(two lines through the origin: } y=\tfrac{x}{2},\ y=-\tfrac{x}{2}).
+\]
+
+\textbf{Second inequality.} By $|t|>s\iff t>s\lor t<-s$:
+\[
+\varphi_2\iff |x+1|-|y+1|>1\ \lor\ |x+1|-|y+1|<-1.
+\]
+
+\textbf{Combine.} $\varphi_1\land\varphi_2\iff(x=2y\land\varphi_2)\lor(x=-2y\land\varphi_2)$ \by{L3}, and in each branch we substitute $x$.
+
+\medskip
+\textbf{Branch 1: $x=2y$.} Then $\varphi_2$ becomes $|f(y)|>1$ with $f(y)=|2y+1|-|y+1|$.
+Sign changes at $y=-1$ and $y=-\tfrac12$:
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{llll}
+\toprule
+Interval & $f(y)$ & $f>1$ & $f<-1$\\
+\midrule
+$y<-1$ & $(-2y-1)-(-y-1)=-y$ & $y<-1$: whole interval & $y>1$: none\\
+$-1\le y<-\tfrac12$ & $(-2y-1)-(y+1)=-3y-2$ & $y<-1$: none & $y>-\tfrac13$: none\\
+$y\ge-\tfrac12$ & $(2y+1)-(y+1)=y$ & $y>1$ & $y<-1$: none\\
+\bottomrule
+\end{tabular}
+\end{center}
+Branch 1 gives: $x=2y$ with $y<-1$ or $y>1$, i.e.\ $|y|>1$.
+
+\medskip
+\textbf{Branch 2: $x=-2y$.} Then $x+1=1-2y$ and $\varphi_2$ becomes $|g(y)|>1$ with $g(y)=|1-2y|-|y+1|$.
+Sign changes at $y=-1$ and $y=\tfrac12$:
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{llll}
+\toprule
+Interval & $g(y)$ & $g>1$ & $g<-1$\\
+\midrule
+$y<-1$ & $(1-2y)-(-y-1)=2-y$ & $y<1$: whole interval & $y>3$: none\\
+$-1\le y<\tfrac12$ & $(1-2y)-(y+1)=-3y$ & $y<-\tfrac13$: $-1\le y<-\tfrac13$ & $y>\tfrac13$: $\tfrac13<y<\tfrac12$\\
+$y\ge\tfrac12$ & $(2y-1)-(y+1)=y-2$ & $y>3$ & $y<1$: $\tfrac12\le y<1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Union of the pieces: $(-\infty,-1)\cup[-1,-\tfrac13)\cup(\tfrac13,\tfrac12)\cup[\tfrac12,1)\cup(3,\infty)=(-\infty,-\tfrac13)\cup(\tfrac13,1)\cup(3,\infty)$.
+
+\begin{result}
+\textbf{Answer (c):} the form is true exactly for the points
+\[
+\bigl\{(2y,\,y):\ |y|>1\bigr\}\ \cup\ \bigl\{(-2y,\,y):\ y<-\tfrac13\ \lor\ \tfrac13<y<1\ \lor\ y>3\bigr\}.
+\]
+In terms of $x$: on the line $y=\tfrac x2$ for $|x|>2$; on the line $y=-\tfrac x2$ for $x>\tfrac23$, for $-2<x<-\tfrac23$, and for $x<-6$.
+\end{result}
+
+\emph{Spot checks:}
+$(4,2)$: $\bigl|5-3\bigr|=2>1$ \checkmark; \
+$(0,0)$: $|1-1|=0$ \ding{55}\,(correctly excluded); \
+$(-1,\tfrac12)$: $\bigl|0-\tfrac32\bigr|=\tfrac32>1$ \checkmark; \
+$(-4,2)$: $|3-3|=0$ \ding{55}\,(correctly excluded, $y=2\in[1,3]$); \
+$(-8,4)$: $|7-5|=2>1$ \checkmark.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=14cm,height=8.2cm,axis lines=middle,xmin=-8.5,xmax=8.5,ymin=-4.6,ymax=4.6,
+  xlabel=$x$,ylabel=$y$,xtick={-8,-6,-4,-2,2,4,6,8},ytick={-4,-3,-2,-1,1,2,3,4},axis on top,
+  legend style={at={(0.5,-0.06)},anchor=north,legend columns=3,font=\small}]
+  % region where ||x+1|-|y+1||>1 (four wedges with apexes around (-1,-1))
+  \fill[gray!14] (axis cs:0,-1)--(axis cs:12,11)--(axis cs:12,-13)--cycle;
+  \fill[gray!14] (axis cs:-2,-1)--(axis cs:-14,11)--(axis cs:-14,-13)--cycle;
+  \fill[gray!14] (axis cs:-1,0)--(axis cs:11,12)--(axis cs:-13,12)--cycle;
+  \fill[gray!14] (axis cs:-1,-2)--(axis cs:11,-14)--(axis cs:-13,-14)--cycle;
+  \addplot[semithick,dashed,blue,domain=-8.5:8.5] {x/2}; \addlegendentry{$x=2y$}
+  \addplot[semithick,dashed,red,domain=-8.5:8.5] {-x/2}; \addlegendentry{$x=-2y$}
+  \addlegendimage{line width=2pt,black!80}\addlegendentry{solution set}
+  \addplot[line width=2pt,blue,domain=2:8.5] {x/2};
+  \addplot[line width=2pt,blue,domain=-8.5:-2] {x/2};
+  \addplot[line width=2pt,red,domain=2/3:8.5] {-x/2};
+  \addplot[line width=2pt,red,domain=-2:-2/3] {-x/2};
+  \addplot[line width=2pt,red,domain=-8.5:-6] {-x/2};
+  \node[circle,draw,fill=white,inner sep=1.4pt] at (axis cs:2,1) {};
+  \node[circle,draw,fill=white,inner sep=1.4pt] at (axis cs:-2,-1) {};
+  \node[circle,draw,fill=white,inner sep=1.4pt] at (axis cs:0.6667,-0.3333) {};
+  \node[circle,draw,fill=white,inner sep=1.4pt] at (axis cs:-2,1) {};
+  \node[circle,draw,fill=white,inner sep=1.4pt] at (axis cs:-0.6667,0.3333) {};
+  \node[circle,draw,fill=white,inner sep=1.4pt] at (axis cs:-6,3) {};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Grey: the region where $\bigl||x+1|-|y+1|\bigr|>1$ (four wedges; the white ``X''-shaped band around the lines $|x+1|=|y+1|$ is excluded).
+Thick segments: the parts of the two lines $x=\pm2y$ that lie in the grey region --- the solution set. Hollow dots: excluded endpoints.
+
+%--------------------------------------------------
+\subsection*{(d)\quad $\begin{cases}|x+2y-1|=4\\ |x|+|y|=2\end{cases}$}
+
+\textbf{First equation.} By $|t|=s\iff s\ge0\land(t=s\lor t=-s)$ with $s=4\ge 0$:
+\[
+\varphi_1\iff x+2y-1=4\ \lor\ x+2y-1=-4\iff \underbrace{x+2y=5}_{\ell_1}\ \lor\ \underbrace{x+2y=-3}_{\ell_2}.
+\]
+\textbf{Second equation.} $|x|+|y|=2$ is the boundary of a square (``diamond'') with vertices $(\pm2,0)$, $(0,\pm2)$.
+
+\textbf{Branch $\ell_1$: $x=5-2y$.} Then $\varphi_2$ becomes $|5-2y|+|y|=2$. Sign changes at $y=0$ and $y=\tfrac52$:
+\begin{itemize}[itemsep=1pt]
+ \item $y<0$: $5-2y-y=2\iff y=1$ --- contradicts $y<0$;
+ \item $0\le y\le\tfrac52$: $5-2y+y=2\iff y=3$ --- contradicts $y\le\tfrac52$;
+ \item $y>\tfrac52$: $2y-5+y=2\iff y=\tfrac73$ --- contradicts $y>\tfrac52$.
+\end{itemize}
+All three branches are contradictory, so this line contributes nothing.
+\emph{Shortcut confirming this:} on $\ell_1$, $5=x+2y\le|x|+2|y|\le 2(|x|+|y|)$, hence $|x|+|y|\ge\tfrac52>2$.
+
+\textbf{Branch $\ell_2$: $x=-3-2y$.} Then $|x|=|2y+3|$ and $\varphi_2$ becomes $|2y+3|+|y|=2$. Sign changes at $y=-\tfrac32$ and $y=0$:
+\begin{itemize}[itemsep=1pt]
+ \item $y<-\tfrac32$: $-2y-3-y=2\iff y=-\tfrac53$; indeed $-\tfrac53<-\tfrac32$ \checkmark, so $x=-3+\tfrac{10}3=\tfrac13$;
+ \item $-\tfrac32\le y<0$: $2y+3-y=2\iff y=-1$ \checkmark, so $x=-3+2=-1$;
+ \item $y\ge0$: $2y+3+y=2\iff y=-\tfrac13$ --- contradicts $y\ge 0$.
+\end{itemize}
+
+\begin{result}
+\textbf{Answer (d):} exactly two solutions: $(x,y)=\left(\tfrac13,\,-\tfrac53\right)$ and $(x,y)=(-1,\,-1)$.
+\end{result}
+\emph{Check:} $\bigl|\tfrac13-\tfrac{10}3-1\bigr|=|-4|=4$, $\tfrac13+\tfrac53=2$ \checkmark; \ $|-1-2-1|=4$, $1+1=2$ \checkmark.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=9.5cm,height=8cm,axis lines=middle,xmin=-4.5,xmax=5.5,ymin=-3.2,ymax=3.6,
+  xlabel=$x$,ylabel=$y$,axis equal image,legend style={at={(1.03,1)},anchor=north west,font=\small}]
+  \addplot[thick,black] coordinates {(2,0) (0,2) (-2,0) (0,-2) (2,0)}; \addlegendentry{$|x|+|y|=2$}
+  \addplot[thick,blue,domain=-4.5:5.5] {(5-x)/2}; \addlegendentry{$x+2y=5$}
+  \addplot[thick,red,domain=-4.5:5.5] {(-3-x)/2}; \addlegendentry{$x+2y=-3$}
+  \node[circle,fill=black,inner sep=2pt,label={[font=\small]below left:$(-1,-1)$}] at (axis cs:-1,-1) {};
+  \node[circle,fill=black,inner sep=2pt,label={[font=\small]right:$(\frac13,-\frac53)$}] at (axis cs:0.3333,-1.6667) {};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The blue line misses the diamond; the red line cuts it in two points.
+
+%=====================================================================
+\newpage
+\section{Problem 7 --- products of intervals in the plane}
+
+\begin{assignment}{Problem 7 --- statement}
+\orig{Wyznacz geometryczną interpretację zbiorów na płaszczyźnie, gdzie $C=\{a:|a|<2\}$, $D=\{b:-1/2\le b\le 1/4\}$:
+$C\times D$, \ $(C\cap B)\times(C-D)$, \ $(C\cup D)\times(C-D)$.}
+Give the geometric interpretation (in the plane) of the sets
+\[
+C\times D,\qquad (C\cap D)\times(C-D),\qquad (C\cup D)\times(C-D),
+\]
+where $C=\{a: |a|<2\}$ and $D=\{b:\ -\tfrac12\le b\le\tfrac14\}$.
+\end{assignment}
+
+\textbf{Assumptions.} $a,b$ range over $\R$. The sheet's middle set reads $(C\cap B)\times(C-D)$, but no set $B$ is defined in this problem,
+so it is read as a misprint for $(C\cap D)\times(C-D)$.
+
+\begin{theory}
+\begin{itemize}[itemsep=1pt]
+  \item $|a|<2\iff -2<a<2$, so $C=(-2,2)$ (open interval). $D=[-\tfrac12,\tfrac14]$ (closed interval).
+  \item For $X,Y\subseteq\R$: $X\times Y=\{(a,b): a\in X,\ b\in Y\}$ is drawn with the first coordinate on the horizontal axis.
+  A product of two intervals is a rectangle; an edge belongs to it iff the corresponding endpoint belongs to the interval
+  (drawn solid if included, dashed if excluded).
+  \item If $D\subseteq C$, then $C\cap D=D$ and $C\cup D=C$ (absorption, Problem 5).
+  \item Problem 4(b): $X\times(Y\cup Z)=(X\times Y)\cup(X\times Z)$, so a product with a union of two intervals is a union of two rectangles.
+\end{itemize}
+\end{theory}
+
+\textbf{Step 1 --- relation between $C$ and $D$.} If $b\in D$ then $-2<-\tfrac12\le b\le\tfrac14<2$, so $b\in C$. Hence $D\subseteq C$, and
+\[
+C\cap D=D=[-\tfrac12,\tfrac14],\qquad C\cup D=C=(-2,2).
+\]
+
+\textbf{Step 2 --- the difference $C-D$.}
+\begin{align*}
+a\in C-D&\iff (-2<a<2)\land\lnot\bigl(-\tfrac12\le a\le\tfrac14\bigr)\\
+&\iff (-2<a<2)\land\bigl(a<-\tfrac12\lor a>\tfrac14\bigr) && \by{L4 on $\lnot(a\ge-\frac12\land a\le\frac14)$}\\
+&\iff (-2<a<-\tfrac12)\lor(\tfrac14<a<2). && \by{L3}
+\end{align*}
+So $C-D=(-2,-\tfrac12)\cup(\tfrac14,2)$; both endpoints $-\tfrac12$ and $\tfrac14$ are removed together with $D$.
+
+\textbf{Step 3 --- the three sets.}
+\begin{enumerate}[label=(\roman*),itemsep=3pt]
+\item $C\times D=(-2,2)\times[-\tfrac12,\tfrac14]$: a horizontal rectangle of width 4 and height $\tfrac34$;
+the vertical edges $a=\pm2$ are \emph{not} included, the horizontal edges $b=-\tfrac12$, $b=\tfrac14$ (without their endpoints at $a=\pm2$) \emph{are}.
+\item $(C\cap D)\times(C-D)=[-\tfrac12,\tfrac14]\times\bigl((-2,-\tfrac12)\cup(\tfrac14,2)\bigr)
+=\bigl([-\tfrac12,\tfrac14]\times(-2,-\tfrac12)\bigr)\cup\bigl([-\tfrac12,\tfrac14]\times(\tfrac14,2)\bigr)$ (Problem 4(b)):
+two narrow vertical rectangles (width $\tfrac34$), one below and one above the gap $-\tfrac12\le b\le\tfrac14$.
+Vertical edges included, horizontal edges excluded.
+\item $(C\cup D)\times(C-D)=(-2,2)\times\bigl((-2,-\tfrac12)\cup(\tfrac14,2)\bigr)$: two horizontal open rectangles
+$(-2,2)\times(-2,-\tfrac12)$ and $(-2,2)\times(\tfrac14,2)$ --- the open square $(-2,2)^2$ with the closed horizontal strip $-\tfrac12\le b\le\tfrac14$ removed.
+No boundary points are included.
+\end{enumerate}
+
+\newcommand{\planeaxes}{%
+  \draw[-{Stealth},black!80] (-2.6,0)--(2.7,0) node[right]{\small $a$};
+  \draw[-{Stealth}] (0,-2.6)--(0,2.7) node[above]{\small $b$};
+  \foreach \t in {-2,2}{\node[below,font=\scriptsize] at (\t,-2) {$\t$}; \node[left,font=\scriptsize] at (-2,\t) {$\t$};}
+  \draw[gray!60,dotted] (-2,-2) rectangle (2,2);}
+\begin{center}
+\begin{tikzpicture}[scale=0.95]
+  \fill[blue!25] (-2,-0.5) rectangle (2,0.25);
+  \planeaxes
+  \draw[thick,blue!70!black] (-2,-0.5)--(2,-0.5) (-2,0.25)--(2,0.25);
+  \draw[thick,dashed,blue!70!black] (-2,-0.5)--(-2,0.25) (2,-0.5)--(2,0.25);
+  \foreach \p in {(-2,-0.5),(-2,0.25),(2,-0.5),(2,0.25)} \node[circle,draw,fill=white,inner sep=1pt] at \p {};
+  \node[right,font=\scriptsize] at (2.05,0.42) {$\tfrac14$};
+  \node[right,font=\scriptsize] at (2.05,-0.62) {$-\tfrac12$};
+  \node at (0,-3.2) {\small (i) $C\times D$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=0.95]
+  \fill[orange!35] (-0.5,-2) rectangle (0.25,-0.5);
+  \fill[orange!35] (-0.5,0.25) rectangle (0.25,2);
+  \planeaxes
+  \draw[thick,orange!70!black] (-0.5,-2)--(-0.5,-0.5) (0.25,-2)--(0.25,-0.5) (-0.5,0.25)--(-0.5,2) (0.25,0.25)--(0.25,2);
+  \draw[thick,dashed,orange!70!black] (-0.5,-2)--(0.25,-2) (-0.5,-0.5)--(0.25,-0.5) (-0.5,0.25)--(0.25,0.25) (-0.5,2)--(0.25,2);
+  \foreach \p in {(-0.5,-2),(0.25,-2),(-0.5,-0.5),(0.25,-0.5),(-0.5,0.25),(0.25,0.25),(-0.5,2),(0.25,2)} \node[circle,draw,fill=white,inner sep=1pt] at \p {};
+  \node[font=\scriptsize] at (-0.75,-2.3) {$-\tfrac12$};
+  \node[font=\scriptsize] at (0.45,-2.3) {$\tfrac14$};
+  \node at (0,-3.2) {\small (ii) $(C\cap D)\times(C-D)$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=0.95]
+  \fill[green!25] (-2,-2) rectangle (2,-0.5);
+  \fill[green!25] (-2,0.25) rectangle (2,2);
+  \planeaxes
+  \draw[thick,dashed,green!40!black] (-2,-2) rectangle (2,-0.5);
+  \draw[thick,dashed,green!40!black] (-2,0.25) rectangle (2,2);
+  \node[right,font=\scriptsize] at (2.05,0.3) {$\tfrac14$};
+  \node[right,font=\scriptsize] at (2.05,-0.55) {$-\tfrac12$};
+  \node at (0,-3.2) {\small (iii) $(C\cup D)\times(C-D)$};
+\end{tikzpicture}
+\end{center}
+Solid edge = included, dashed edge = excluded, hollow dot = excluded corner. A corner $(a,b)$ belongs to a product only if \emph{both} $a$ and $b$ belong to the respective intervals.
+
+\begin{result}
+\textbf{Answer.} (i) $C\times D$: the rectangle $(-2,2)\times[-\tfrac12,\tfrac14]$.
+(ii) $(C\cap D)\times(C-D)$: two vertical rectangles $[-\tfrac12,\tfrac14]\times(-2,-\tfrac12)$ and $[-\tfrac12,\tfrac14]\times(\tfrac14,2)$.
+(iii) $(C\cup D)\times(C-D)$: two horizontal open rectangles $(-2,2)\times(-2,-\tfrac12)$ and $(-2,2)\times(\tfrac14,2)$.
+\end{result}
+
+\end{document}
