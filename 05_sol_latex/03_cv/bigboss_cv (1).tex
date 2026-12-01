@@ -1,0 +1,209 @@
+% a mashup of hipstercv, friggeri and twenty cv
+% https://www.latextemplates.com/template/twenty-seconds-resumecv
+% https://www.latextemplates.com/template/friggeri-resume-cv
+% Fan-made, fictional CV of Big Boss (Metal Gear Solid series)
+
+\documentclass[lighthipster]{simplehipstercv}
+% available options are: darkhipster, lighthipster, pastel, allblack, grey, verylight, withoutsidebar
+% withoutsidebar
+\usepackage[utf8]{inputenc}
+\usepackage[default]{raleway}
+\usepackage[margin=1cm, a4paper]{geometry}
+
+
+%------------------------------------------------------------------ Variablen
+
+\newlength{\rightcolwidth}
+\newlength{\leftcolwidth}
+\setlength{\leftcolwidth}{0.23\textwidth}
+\setlength{\rightcolwidth}{0.75\textwidth}
+
+%------------------------------------------------------------------
+% Image-free versions of the timeline macros (the original ones end
+% with a logo column). Same arguments, minus the image file.
+\renewcommand{\cvevent}[5]{{#1} & \textbf{#2}\newline\textsc{#3} $\cdot$ {#4 ~\faMapMarker}\newline{\color{black!70}\footnotesize #5}\vspace{1.5em}}
+\renewcommand{\cvdegree}[5]{{#1} & \textbf{#2}\newline\textsc{#3} $\cdot$ {#4 {\phantom{i}\footnotesize ~\faFlag}}\newline{\color{black!70}\scriptsize #5}\vspace{0.5em}}
+
+%------------------------------------------------------------------
+\title{Big Boss -- CV}
+\author{Big Boss}
+\date{1999}
+
+\pagestyle{empty}
+\begin{document}
+
+
+\thispagestyle{empty}
+%-------------------------------------------------------------
+
+\section*{Start}
+
+\simpleheader{headercolour}{Big}{Boss}{Legendary Soldier}{white}
+
+
+
+%------------------------------------------------
+
+% this has to be here so the paracols starts..
+\subsection*{}
+\vspace{4em}
+
+\setlength{\columnsep}{1.5cm}
+\columnratio{0.23}[0.75]
+\begin{paracol}{2}
+\hbadness5000
+
+\paracolbackgroundoptions
+
+
+\footnotesize
+{\setasidefontcolour
+\flushright
+\begin{center}
+    \roundpic{bigboss.png}
+\end{center}
+
+\bg{cvgreen}{white}{About me}\\[0.5em]
+
+{\footnotesize
+Soldier, commander and founder of private armies. Hand-picked
+and trained by The Boss, awarded the title of ``Big Boss'' in 1964.
+Since then I have led soldiers who fight for themselves, not for
+governments -- a nation of soldiers without borders.}
+\bigskip
+
+\bg{cvgreen}{white}{personal} \\[0.5em]
+John, a.k.a.\ Naked Snake
+
+nationality: American
+
+born 1935
+
+\bigskip
+
+\bg{cvgreen}{white}{Areas of specialization} \\[0.5em]
+
+CQC ~•~ Infiltration ~•~ Survival ~•~ Camouflage ~•~ Leadership
+
+\bigskip
+
+
+
+\bigskip
+
+\bg{cvgreen}{white}{Interests}\\[0.5em]
+
+Fine cigars, tasting local wildlife (snakes, frogs, mushrooms),
+nature photography in hostile jungles, cardboard boxes.
+\bigskip
+
+\bg{cvgreen}{white}{Equipment}\\[0.5em]
+
+\texttt{Mk22} ~/~ \texttt{M1911A1} ~/~ \texttt{Knife}
+
+\texttt{Fulton} ~/~ \texttt{Codec} ~/~ \texttt{Box}
+
+\texttt{Bandana} ~/~ \texttt{Camo} ~/~ \texttt{NVG}
+
+\vspace{4em}
+
+\infobubble{\faAt}{cvgreen}{white}{boss@outerheaven.mil}
+\infobubble{\faPhone}{cvgreen}{white}{Codec 140.85}
+\infobubble{\faMapMarker}{cvgreen}{white}{Mother Base}
+\infobubble{\faFlag}{cvgreen}{white}{Outer Heaven}
+
+\phantom{turn the page}
+
+\phantom{turn the page}
+}
+%-----------------------------------------------------------
+\switchcolumn
+
+\small
+\section*{Short Resumé}
+
+\begin{tabular}{r| p{0.55\textwidth}}
+    \cvevent{1995--1999}{Leader of Outer Heaven \& Zanzibar Land}{Founder}{South Africa / Central Asia \color{cvred}}{Built two fortress nations for soldiers who belong to no country.} \\
+    \cvevent{1974--1975}{Commander of Militaires Sans Frontières}{Founder}{Mother Base, Caribbean \color{cvred}}{Raised a private army on an offshore base, stopped a walking nuclear launcher and recruited hundreds of soldiers in the field.}
+\end{tabular}
+\vspace{1em}
+
+\begin{minipage}[t]{0.35\textwidth}
+\section*{Training}
+\begin{tabular}{r p{0.75\textwidth}}
+    \cvdegree{1964}{HALO Jump}{First combat jump}{Tselinoyarsk}{} \\
+    \cvdegree{1961}{Special Forces}{Green Berets}{U.S. Army}{} \\
+    \cvdegree{1954}{CQC \& Survival}{Apprentice to The Boss}{United States}{}
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.3\textwidth}
+\section*{Combat Skills}
+\begin{tabular}{r @{\hspace{0.5em}}l}
+     \bg{skilllabelcolour}{iconcolour}{CQC} &  \barrule{0.55}{0.5em}{cvgreen}\\
+     \bg{skilllabelcolour}{iconcolour}{stealth} & \barrule{0.5}{0.5em}{cvpurple} \\
+     \bg{skilllabelcolour}{iconcolour}{survival} & \barrule{0.5}{0.5em}{cvpurple} \\
+     \bg{skilllabelcolour}{iconcolour}{leadership} & \barrule{0.45}{0.5em}{cvpurple} \\
+     \bg{skilllabelcolour}{iconcolour}{diplomacy} & \barrule{0.1}{0.5em}{cvpurple} \\
+\end{tabular}
+\end{minipage}
+
+\section*{Curriculum}
+\begin{tabular}{r| p{0.55\textwidth}}
+    \cvevent{1964}{FOX Unit Operative}{Operation Snake Eater}{USSR \color{cvred}}{Solo infiltration of Soviet territory; destroyed the Shagohod.} \\
+    \cvevent{1970s--1995}{Commander of FOXHOUND}{Special Forces Unit}{United States \color{cvred}}{Built and led an elite infiltration unit, while preparing Outer Heaven in parallel.} \\
+\end{tabular}
+\vspace{1em}
+
+\begin{minipage}[t]{0.3\textwidth}
+\section*{Certificates \& Awards}
+\begin{tabular}{>{\footnotesize\bfseries}r >{\footnotesize}p{0.55\textwidth}}
+    1964 & Title of ``Big Boss'', conferred by the U.S. President \\
+    1974 & Peace Walker incident resolved
+\end{tabular}
+\bigskip
+
+\section*{Languages}
+\begin{tabular}{l | ll}
+\textbf{English} & C2 & {\phantom{x}\footnotesize mother tongue} \\
+\textbf{Russian} & B2 & \pictofraction{\faCircle}{cvgreen}{3}{black!30}{1}{\tiny} \\
+\textbf{Spanish} & B1 & \pictofraction{\faCircle}{cvgreen}{2}{black!30}{2}{\tiny} \\
+\textbf{Codec} & C2 & \pictofraction{\faCircle}{cvgreen}{4}{black!30}{0}{\tiny}
+\end{tabular}
+\bigskip
+
+\end{minipage}\hfill
+\begin{minipage}[t]{0.3\textwidth}
+\section*{Publications}
+\begin{tabular}{>{\footnotesize\bfseries}r >{\footnotesize}p{0.7\textwidth}}
+    1995 & \emph{Outer Heaven: A Nation for Soldiers}, self-published. \\
+    1965 & ``Edible Fauna of the Soviet Jungle'', in: \emph{Field Survival Quarterly} (2/1965).
+\end{tabular}
+\bigskip
+
+\section*{Talks}
+\begin{tabular}{>{\footnotesize\bfseries}r >{\footnotesize}p{0.6\textwidth}}
+    Nov. 1974 & ``Soldiers Without Borders'', at: \emph{Mother Base Assembly}, Caribbean Sea, Nov. 1974.
+\end{tabular}
+\end{minipage}
+
+
+
+
+
+
+\vfill{} % Whitespace before final footer
+
+%----------------------------------------------------------------------------------------
+%	FINAL FOOTER
+%----------------------------------------------------------------------------------------
+\setlength{\parindent}{0pt}
+\begin{minipage}[t]{\rightcolwidth}
+\begin{center}\fontfamily{\sfdefault}\selectfont \color{black!70}
+{\small Big Boss \icon{\faEnvelopeO}{cvgreen}{} Mother Base \icon{\faMapMarker}{cvgreen}{} Outer Heaven \icon{\faPhone}{cvgreen}{} Codec 140.85 \newline\icon{\faAt}{cvgreen}{} \protect\url{boss@outerheaven.mil}
+}
+\end{center}
+\end{minipage}
+
+\end{paracol}
+
+\end{document}
