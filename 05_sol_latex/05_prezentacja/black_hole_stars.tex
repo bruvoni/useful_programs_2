@@ -1,0 +1,213 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% ---------------- Theme and packages ----------------
+\usetheme{Madrid}
+\usecolortheme{beaver}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\setbeamertemplate{navigation symbols}{}
+
+% ---------------- Title information ----------------
+\title[Black Hole Stars]{Black Hole Stars}
+\subtitle{Quasi-stars, supermassive black hole seeds and the ``Little Red Dots''}
+\author{Your Name}
+\institute{Your Institution}
+\date{\today}
+
+\begin{document}
+
+% ===== Slide 1: Title =====
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% ===== Slide 2: Table of contents =====
+\begin{frame}{Outline}
+  \tableofcontents
+\end{frame}
+
+% ===================================================
+\section{Introduction}
+% ===================================================
+
+% ===== Slide 3: Definition =====
+\begin{frame}{What Is a Black Hole Star?}
+  \begin{block}{Definition}
+    A \textbf{black hole star} (also called a \emph{quasi-star}) is a hypothetical
+    object in which a \textbf{black hole sits at the centre of a huge, star-like gas
+    envelope}. The envelope's light comes from accretion onto the black hole,
+    not from nuclear fusion.
+  \end{block}
+  \vspace{0.3cm}
+  \begin{itemize}
+    \item First proposed in theory by Begelman, Rossi \& Armitage (2006--2008)
+    \item Thought to form only in the \textbf{early Universe}, from metal-poor gas
+    \item Could be a quick route to \textbf{supermassive black hole seeds}
+    \item Revived since 2024--25 as an explanation for JWST's ``Little Red Dots''
+  \end{itemize}
+\end{frame}
+
+% ===================================================
+\section{Formation and Structure}
+% ===================================================
+
+% ===== Slide 4: Formation =====
+\begin{frame}{Formation Pathway}
+  The proposed sequence of events:
+  \begin{enumerate}
+    \item A massive, metal-free gas cloud ($\sim 10^{5}$--$10^{6}\,M_\odot$) collapses inside a dark-matter halo.
+    \item Rapid inflow builds a supermassive protostar whose core gets very hot.
+    \item The core collapses into a black hole of a few to $\sim 10\,M_\odot$ \textbf{without} blowing away the envelope.
+    \item The black hole accretes from the envelope, and the energy it releases holds the envelope up.
+    \item The black hole grows until the envelope can no longer stay bound and disperses.
+  \end{enumerate}
+  \vspace{0.2cm}
+  \begin{exampleblock}{Key point}
+    Unlike in a supernova, the envelope survives core collapse because its binding
+    energy is very large compared with the energy the collapse releases.
+  \end{exampleblock}
+\end{frame}
+
+% ===== Slide 5: Two-column structure with image =====
+\begin{frame}{Internal Structure}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}
+        \item \textbf{Core:} black hole and accretion disc
+        \item \textbf{Envelope:} mostly convective, radiation-pressure supported
+        \item \textbf{Photosphere:} cool, $T_{\mathrm{eff}} \approx 4000$--$10\,000$\,K
+        \item \textbf{Size:} $R \sim 10^{2}$--$10^{4}$\,AU
+      \end{itemize}
+      \vspace{0.2cm}
+      \begin{block}{Hydrostatic equilibrium}
+        \begin{equation*}
+          \frac{dP}{dr} = -\frac{G\,m(r)\,\rho(r)}{r^{2}}
+        \end{equation*}
+        Accretion supplies the energy flux; gravity holds the gas in.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[width=0.85\textwidth]{blackhole_star.png}\\[0.1cm]
+      {\scriptsize Schematic cross-section of a black hole star (not to scale).}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ===================================================
+\section{Physics of Accretion}
+% ===================================================
+
+% ===== Slide 6: Key equations =====
+\begin{frame}{Key Equations}
+  \textbf{Schwarzschild radius} (the size of the event horizon):
+  \begin{equation}
+    r_{s} = \frac{2GM_{\mathrm{BH}}}{c^{2}}
+  \end{equation}
+  \textbf{Bondi accretion rate} from the surrounding gas:
+  \begin{equation}
+    \dot{M}_{\mathrm{B}} = 4\pi\lambda\,\frac{G^{2}M_{\mathrm{BH}}^{2}\,\rho_{\infty}}{c_{s}^{3}}
+  \end{equation}
+  \textbf{Accretion luminosity}, where $\eta \approx 0.1$ is the radiative efficiency:
+  \begin{equation}
+    L_{\mathrm{acc}} = \eta\,\dot{M}\,c^{2}
+  \end{equation}
+  \textbf{Eddington limit}:
+  \begin{equation}
+    L_{\mathrm{Edd}} = \frac{4\pi G M m_{p} c}{\sigma_{T}}
+    \approx 1.26\times10^{31}\left(\frac{M}{M_\odot}\right)\ \mathrm{W}
+  \end{equation}
+\end{frame}
+
+% ===== Slide 7: Growth and the limit =====
+\begin{frame}{Growing a Black Hole Seed}
+  At the Eddington rate, the black hole mass grows exponentially:
+  \begin{equation*}
+    M_{\mathrm{BH}}(t) = M_{0}\,\exp\!\left[\frac{1-\eta}{\eta}\,\frac{t}{t_{\mathrm{Edd}}}\right],
+    \qquad t_{\mathrm{Edd}} = \frac{\sigma_{T}\,c}{4\pi G m_{p}} \approx 450\ \mathrm{Myr}
+  \end{equation*}
+  \begin{itemize}
+    \item In a black hole star, $L$ is limited by the Eddington luminosity of the
+          \textbf{whole object} ($M_{\ast} \gg M_{\mathrm{BH}}$), not just the black hole.
+    \item So the black hole can grow at \textbf{super-Eddington} rates relative to its own mass.
+  \end{itemize}
+  \begin{alertblock}{Limit on the lifetime}
+    The envelope becomes unstable once $M_{\mathrm{BH}} \gtrsim 0.01$--$0.1\,M_{\ast}$.
+    The object then disperses, leaving a black hole of $\sim10^{4}$--$10^{5}\,M_\odot$.
+  \end{alertblock}
+\end{frame}
+
+% ===================================================
+\section{Observations}
+% ===================================================
+
+% ===== Slide 8: JWST Little Red Dots =====
+\begin{frame}{Observational Evidence: The ``Little Red Dots''}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{What JWST sees}
+      \begin{itemize}
+        \item Compact, very red sources at $z \sim 4$--$9$
+        \item Broad Balmer emission lines suggest accreting black holes
+        \item Strong \textbf{Balmer breaks} and Balmer absorption
+        \item Faint in X-rays; weak hot-dust emission
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \textbf{The black hole star interpretation}
+      \begin{itemize}
+        \item The black hole is wrapped in \textbf{dense gas}, not old stars
+        \item Dense gas produces the Balmer break and absorption
+        \item Example: MoM-BH$^{\ast}$-1, seen $\sim$660\,Myr after the Big Bang
+        \item Inferred black hole mass $\sim10^{5}\,M_\odot$; envelope about the size of the Solar System
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.1cm}
+  \begin{exampleblock}{Why it matters}
+    If the interpretation holds, it may be the first observational evidence of
+    black holes growing inside dense gaseous envelopes.
+  \end{exampleblock}
+\end{frame}
+
+% ===================================================
+\section{Open Questions and Summary}
+% ===================================================
+
+% ===== Slide 9: Open questions =====
+\begin{frame}{Open Questions}
+  \begin{alertblock}{Unresolved issues}
+    The black hole star model is still being debated, and other explanations for
+    the Little Red Dots have not been ruled out.
+  \end{alertblock}
+  \vspace{0.2cm}
+  \begin{enumerate}
+    \item Are the envelopes stable long enough to be observed?
+    \item How are black hole masses affected by dense gas broadening the emission lines?
+    \item Why are the sources so faint in X-rays?
+    \item How many such objects existed, and did they seed today's supermassive black holes?
+  \end{enumerate}
+\end{frame}
+
+% ===== Slide 10: Summary =====
+\begin{frame}{Summary}
+  \begin{block}{Take-away messages}
+    \begin{itemize}
+      \item A black hole star is a black hole powering a giant gaseous envelope.
+      \item It could grow seed black holes quickly in the first billion years.
+      \item Their physics combines stellar structure ($dP/dr$) with accretion
+            ($\dot{M}$, $L_{\mathrm{Edd}}$).
+      \item JWST's Little Red Dots may be their first observational examples.
+    \end{itemize}
+  \end{block}
+  \vspace{0.2cm}
+  {\footnotesize
+  \textbf{Selected references:}
+  Begelman, Rossi \& Armitage (2008), \emph{MNRAS} 387, 1649;
+  Naidu et al.\ (2025), ``A gas-enshrouded and gas-reddened black hole at cosmic dawn''.}
+\end{frame}
+
+\end{document}
