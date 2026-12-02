@@ -1,0 +1,122 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\usepackage[polish, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Liberation Sans}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[normalem]{ulem}
+\usepackage{listings}
+\usepackage{hyperref}
+
+\definecolor{accentblue}{HTML}{1E3A8A}
+\definecolor{codebg}{HTML}{F8FAFC}
+\definecolor{codeborder}{HTML}{CBD5E1}
+
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeborder},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4,
+    xleftmargin=0.5em,
+    xrightmargin=0.5em,
+    aboveskip=1em,
+    belowskip=1em
+}
+
+\title{\textcolor{accentblue}{\textbf{Rzut ukośny: porównanie z i bez oporu powietrza}}}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+\vspace{-2em}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{wykres.png}
+    \caption{Wykres porównania rzutu ukośnego z i bez oporu powietrza}
+\end{figure}
+
+\section*{\textcolor{accentblue}{Wprowadzenie}}
+Wykres przedstawia tor lotu ciała rzuconego ukośnie w dwóch modelach: $v_0$ przy założeniu braku oporu powietrza oraz przy uwzględnieniu siły oporu. W idealnym modelu ruch jest opisany prostą parabolą, natomiast w rzeczywistych warunkach tor lotu ulega odkształceniu przez $g$ i opór aerodynamiczny. Warto zauważyć, że $\theta$ ma kluczowy wpływ na zasięg i wysokość maksymalną.
+
+\section*{\textcolor{accentblue}{Interpretacja wykresu}}
+Wyniki pokazują, że przy tym samym kącie i prędkości początkowej ciało rzucone bez oporu osiąga większy zasięg oraz wyższą maksymalną wysokość niż ciało poruszające się w ośrodku z oporem. W praktyce oznacza to, że \textbf{opór powietrza zmniejsza energię ruchu}, a przez to skraca czas lotu i obniża trajektorię. Dodatkowo, \textit{niewielki wpływ oporu jest najbardziej widoczny na końcowym odcinku toru}.
+
+\begin{itemize}
+    \item większa wysokość maksymalna bez oporu,
+    \item dłuższy zasięg przy idealnym rzucie,
+    \item zniekształcenie toru pod wpływem oporu,
+    \item asymetria przebiegu wynikająca z hamowania ruchu.
+\end{itemize}
+
+\begin{enumerate}
+    \item Załóżmy stałą prędkość początkową $v_0$.
+    \item Ustalmy kąt wyrzutu $\theta$.
+    \item Porównaj zasięg i wysokość dla dwóch modeli.
+    \item Przeanalizuj wpływ siły oporu na tor lotu.
+\end{enumerate}
+
+\begin{itemize}[label=$\square$]
+    \item sprawdzono model bez oporu,
+    \item sprawdzono model z oporem,
+    \item porównano zasięg i wysokość,
+    \item zanotowano wnioski.
+\end{itemize}
+
+\begin{table}[h]
+    \centering
+    \begin{tabular}{lrr}
+        \toprule
+        \textbf{Model} & \textbf{Zasięg (m)} & \textbf{Wysokość maksymalna (m)} \\
+        \midrule
+        Bez oporu powietrza & 255 & 65 \\
+        Z oporem powietrza & 120 & 43 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\noindent Link do strony Google Colab: \url{http://colab.research.google.com}
+
+\begin{lstlisting}
+import numpy as np
+
+v0 = 50.0
+theta = np.deg2rad(45)
+g = 9.81
+
+t = np.linspace(0, 2 * v0 * np.sin(theta) / g, 200)
+x = v0 * np.cos(theta) * t
+y = v0 * np.sin(theta) * t - 0.5 * g * t**2
+\end{lstlisting}
+
+W modelu idealnym można opisać tor lotu równaniem $y(x) = x \tan\theta - \frac{g x^2}{2 v_0^2 \cos^2\theta}$, a zasięg wynosi $R = \frac{v_0^2 \sin(2\theta)}{g}$. Dla ruchu z oporem stosuje się często zależność $F_d = \frac{1}{2} C_d \rho A v^2$, gdzie $C_d$ to współczynnik oporu.
+
+\begin{equation*}
+y(x) = x \tan\theta - \frac{g x^2}{2 v_0^2 \cos^2\theta}
+\end{equation*}
+
+\begin{equation*}
+R = \frac{v_0^2 \sin(2\theta)}{g}
+\end{equation*}
+
+\begin{equation*}
+F_d = \frac{1}{2} C_d \rho A v^2
+\end{equation*}
+
+\section*{\textcolor{accentblue}{Podsumowanie}}
+Wniosek jest prosty: \sout{w idealnym modelu tor lotu zawsze jest parabolą}, ale w realnym świecie opór powietrza zmienia trajektorię i zmniejsza osiągi. Dlatego analiza wykresu pozwala lepiej zrozumieć, dlaczego \textit{ruch w atmosferze różni się od modelu idealnego}.
+
+\end{document}
