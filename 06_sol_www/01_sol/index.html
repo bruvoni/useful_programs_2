@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Triplanar Coordinate Mapping</title>
+</head>
+<body>
+
+<h1>Triplanar Coordinate Mapping</h1>
+
+<p>
+Triplanar mapping is a way to put a 2D texture on a 3D surface without UV coordinates.
+Instead of unwrapping the mesh, the texture is projected three times, once along each
+of the main axes (X, Y and Z). Each projection treats the position of a point on the
+surface as a pair of flat coordinates, just as a slide projector throws an image onto a wall.
+</p>
+
+<p>
+A single projection smears the texture on faces that are nearly parallel to its direction.
+Triplanar mapping avoids this by blending the three projections. The weight of each one
+depends on the surface normal <var>n</var> = (<var>n</var><sub>x</sub>, <var>n</var><sub>y</sub>, <var>n</var><sub>z</sub>):
+a face pointing mostly along an axis takes its colour mostly from that axis's projection.
+A common choice is
+<var>w</var><sub>i</sub> = |<var>n</var><sub>i</sub>|<sup><var>k</var></sup> / (|<var>n</var><sub>x</sub>|<sup><var>k</var></sup> + |<var>n</var><sub>y</sub>|<sup><var>k</var></sup> + |<var>n</var><sub>z</sub>|<sup><var>k</var></sup>),
+where a larger exponent <var>k</var> makes the transitions sharper. Dividing by the sum
+guarantees that the three weights always add up to exactly 1, so the blended texture is
+never brighter or darker than the original.
+</p>
+
+<h2>Steps of the method</h2>
+
+<ol>
+<li>Take the position <var>p</var> = (<var>x</var>, <var>y</var>, <var>z</var>) of the point in object or world space.</li>
+<li>Sample the texture three times, using the coordinate pairs listed in the table below.</li>
+<li>Compute the three blend weights from the surface normal.</li>
+<li>Add the three samples together, each multiplied by its weight.</li>
+</ol>
+
+<h2>The three projections</h2>
+
+<table border="1">
+<caption>Coordinates and weight used by each projection</caption>
+<thead>
+<tr>
+<th scope="col">Projection axis</th>
+<th scope="col">Texture coordinates used</th>
+<th scope="col">Faces it covers best</th>
+<th scope="col">Weight</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>X</td>
+<td>(<var>y</var>, <var>z</var>)</td>
+<td>Left and right sides</td>
+<td><var>w</var><sub>x</sub></td>
+</tr>
+<tr>
+<td>Y</td>
+<td>(<var>x</var>, <var>z</var>)</td>
+<td>Front and back sides</td>
+<td><var>w</var><sub>y</sub></td>
+</tr>
+<tr>
+<td>Z</td>
+<td>(<var>x</var>, <var>y</var>)</td>
+<td>Top and bottom</td>
+<td><var>w</var><sub>z</sub></td>
+</tr>
+</tbody>
+</table>
+
+<p>
+In Blender, the same idea is available as the <strong>Box</strong> projection of the Image
+Texture node, whose <em>Blend</em> value controls how soft the transitions are. See the
+<a href="https://docs.blender.org/manual/en/latest/render/shader_nodes/textures/image.html">Blender manual page for the Image Texture node</a>.
+</p>
+
+</body>
+</html>
