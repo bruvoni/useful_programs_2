@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rzut ukośny – interaktywna symulacja</title>
+<style>
+  :root {
+    --bg: #f5f6f9;
+    --panel: #ffffff;
+    --text: #1d2230;
+    --muted: #5d6475;
+    --line: #d9dde6;
+    --accent: #2f4a8a;
+    --v: #d1343b;
+    --vx: #e07b00;
+    --vy: #7b3fb8;
+    --a: #1f8a4c;
+    --path: #2f4a8a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  header { padding: 1.2rem 1.5rem 0.4rem; max-width: 1280px; margin: 0 auto; }
+  h1 { margin: 0 0 0.2rem; font-size: 1.6rem; color: var(--accent); }
+  header p { margin: 0; color: var(--muted); }
+  main {
+    max-width: 1280px; margin: 0 auto; padding: 1rem 1.5rem 2rem;
+    display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 1rem;
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; padding: 0.9rem 1rem;
+  }
+  .card h2 { margin: 0 0 0.6rem; font-size: 1.05rem; color: var(--accent); }
+  #sim { width: 100%; height: 500px; display: block; border-radius: 6px; background: #fbfcfe; }
+  #graph { width: 100%; height: 240px; display: block; border-radius: 6px; background: #fbfcfe; }
+  .left { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+  .right { display: flex; flex-direction: column; gap: 1rem; }
+  .slider { margin-bottom: 0.75rem; }
+  .slider label { display: flex; justify-content: space-between; font-size: 0.92rem; }
+  .slider output { font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .buttons { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.4rem; }
+  button {
+    font: inherit; font-size: 0.9rem; padding: 0.45rem 0.75rem; border-radius: 6px;
+    border: 1px solid var(--line); background: #eef1f7; color: var(--text); cursor: pointer;
+  }
+  button:hover { background: #e2e7f2; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); min-width: 6.5rem; }
+  button.primary:hover { background: #253d75; }
+  .checks label { display: flex; align-items: center; gap: 0.45rem; font-size: 0.92rem; margin: 0.25rem 0; }
+  .swatch { display: inline-block; width: 14px; height: 4px; border-radius: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+  td { padding: 0.22rem 0.2rem; border-bottom: 1px solid #eef0f4; }
+  td:last-child { text-align: right; font-weight: 600; }
+  .formulas p { margin: 0.35rem 0; font-size: 0.95rem; }
+  .formulas .eq { font-family: "Cambria Math", "Times New Roman", serif; font-size: 1.02rem; }
+  details { margin-top: 0.6rem; }
+  summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+  details ol { padding-left: 1.3rem; }
+  details li { margin-bottom: 0.45rem; }
+  .note { font-size: 0.85rem; color: var(--muted); margin-top: 0.4rem; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 960px) {
+    main { grid-template-columns: 1fr; }
+    .row2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Rzut ukośny – interaktywna symulacja</h1>
+  <p>Ciało rzucone z prędkością v₀ pod kątem α do poziomu, z wysokości h₀. Opór powietrza pomijamy. Kąt α = 0° daje rzut poziomy, α = 90° – rzut pionowy w górę.</p>
+</header>
+
+<main>
+  <div class="left">
+    <div class="card">
+      <h2>Animacja toru ruchu</h2>
+      <canvas id="sim" aria-label="Animacja rzutu z wektorami prędkości i przyspieszenia"></canvas>
+      <p class="note">Strzałki: <span style="color:var(--v)">■ prędkość v</span>,
+        <span style="color:var(--vx)">■ składowa vₓ</span>,
+        <span style="color:var(--vy)">■ składowa v_y</span>,
+        <span style="color:var(--a)">■ przyspieszenie a = g</span>.
+        Długość strzałek prędkości jest proporcjonalna do ich wartości.</p>
+    </div>
+
+    <div class="card">
+      <h2>Wykres prędkości w funkcji czasu</h2>
+      <canvas id="graph" aria-label="Wykres składowych prędkości od czasu"></canvas>
+      <p class="note">vₓ jest stała (pozioma linia), bo w poziomie nic nie działa na ciało. v_y maleje liniowo z nachyleniem −g, bo grawitacja działa tylko w pionie.</p>
+    </div>
+
+    <div class="row2">
+      <div class="card formulas">
+        <h2>Wzory z podstawionymi wartościami</h2>
+        <p class="eq" id="fT"></p>
+        <p class="eq" id="fH"></p>
+        <p class="eq" id="fZ"></p>
+        <p class="eq" id="fTor"></p>
+      </div>
+      <div class="card formulas">
+        <h2>Skąd te wzory?</h2>
+        <details open>
+          <summary>Wyprowadzenie krok po kroku</summary>
+          <ol>
+            <li>Jedyną siłą jest ciężar, więc przyspieszenie jest stałe:
+              <span class="eq">a = (0, −g)</span>.</li>
+            <li>Całkując po czasie (prędkość to suma przyrostów a·dt) i uwzględniając prędkość początkową
+              <span class="eq">v₀ = (v₀cos α, v₀sin α)</span>:<br>
+              <span class="eq">vₓ(t) = v₀cos α,&nbsp; v_y(t) = v₀sin α − g t</span>.</li>
+            <li>Całkując jeszcze raz, od punktu startu (0, h₀):<br>
+              <span class="eq">x(t) = v₀cos α · t,&nbsp; y(t) = h₀ + v₀sin α · t − ½ g t²</span>.</li>
+            <li><b>Najwyższy punkt:</b> tam ruch w górę się kończy, czyli v_y = 0, stąd
+              <span class="eq">t_H = v₀sin α / g</span>. Podstawiając do y(t):
+              <span class="eq">H = h₀ + v₀² sin²α / (2g)</span>.</li>
+            <li><b>Czas lotu:</b> upadek to y(T) = 0, czyli równanie kwadratowe
+              <span class="eq">½ g T² − v₀sin α · T − h₀ = 0</span>.
+              Wyróżnik Δ = v₀² sin²α + 2 g h₀ ≥ 0, a fizyczny (dodatni) pierwiastek to
+              <span class="eq">T = (v₀sin α + √Δ) / g</span>.</li>
+            <li><b>Zasięg:</b> w poziomie ruch jest jednostajny, więc
+              <span class="eq">Z = v₀cos α · T</span>.</li>
+            <li><b>Tor:</b> z x(t) wyznaczamy t = x / (v₀cos α) i wstawiamy do y(t). Wychodzi funkcja kwadratowa zmiennej x,
+              więc tor jest <b>parabolą</b> (dla α ≠ 90°).</li>
+            <li>Szczególny przypadek: dla h₀ = 0 mamy T = 2v₀sin α / g oraz
+              Z = v₀² sin 2α / g, a ponieważ sin 2α ≤ 1 z równością dla 2α = 90°, największy zasięg daje <b>α = 45°</b>.</li>
+          </ol>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <h2>Sterowanie</h2>
+      <div class="buttons">
+        <button id="btnPlay" class="primary">▶ Start</button>
+        <button id="btnReset">↺ Od nowa</button>
+        <button id="btnStep">Krok +0,05 s</button>
+      </div>
+      <p class="note" style="margin-top:0">Spacja: start/pauza. Zmiana parametrów zaczyna rzut od początku.</p>
+    </div>
+
+    <div class="card">
+      <h2>Parametry</h2>
+      <div class="slider">
+        <label for="v0">Prędkość początkowa v₀ <output id="v0Out"></output></label>
+        <input type="range" id="v0" min="1" max="50" step="0.5" value="20">
+      </div>
+      <div class="slider">
+        <label for="alpha">Kąt rzutu α <output id="alphaOut"></output></label>
+        <input type="range" id="alpha" min="0" max="90" step="1" value="45">
+      </div>
+      <div class="slider">
+        <label for="h0">Wysokość początkowa h₀ <output id="h0Out"></output></label>
+        <input type="range" id="h0" min="0" max="50" step="0.5" value="5">
+      </div>
+      <div class="slider">
+        <label for="g">Przyspieszenie grawitacyjne g <output id="gOut"></output></label>
+        <input type="range" id="g" min="1" max="25" step="0.01" value="9.81">
+      </div>
+      <div class="slider">
+        <label for="tempo">Tempo animacji <output id="tempoOut"></output></label>
+        <input type="range" id="tempo" min="0.1" max="3" step="0.1" value="1">
+      </div>
+      <div class="buttons">
+        <button data-g="9.81">Ziemia</button>
+        <button data-g="3.71">Mars</button>
+        <button data-g="1.62">Księżyc</button>
+        <button id="btnHoriz">Rzut poziomy (α = 0°)</button>
+        <button id="btn45">α = 45°</button>
+      </div>
+    </div>
+
+    <div class="card checks">
+      <h2>Co pokazać</h2>
+      <label><input type="checkbox" id="chkComp" checked> <span class="swatch" style="background:var(--vx)"></span> Składowe prędkości vₓ i v_y</label>
+      <label><input type="checkbox" id="chkAcc" checked> <span class="swatch" style="background:var(--a)"></span> Wektor przyspieszenia</label>
+      <label><input type="checkbox" id="chkPred" checked> <span class="swatch" style="background:#9aa6c4"></span> Przewidywany tor</label>
+      <label><input type="checkbox" id="chkTrail" checked> <span class="swatch" style="background:var(--path)"></span> Ślad ruchu</label>
+      <label><input type="checkbox" id="chkStrobe"> <span class="swatch" style="background:#999"></span> Stroboskop (10 równych odstępów czasu)</label>
+    </div>
+
+    <div class="card">
+      <h2>Stan w chwili t</h2>
+      <table>
+        <tr><td>Czas t</td><td id="rT"></td></tr>
+        <tr><td>Położenie x</td><td id="rX"></td></tr>
+        <tr><td>Wysokość y</td><td id="rY"></td></tr>
+        <tr><td style="color:var(--vx)">Prędkość vₓ</td><td id="rVx"></td></tr>
+        <tr><td style="color:var(--vy)">Prędkość v_y</td><td id="rVy"></td></tr>
+        <tr><td style="color:var(--v)">Wartość prędkości |v|</td><td id="rV"></td></tr>
+        <tr><td>Kierunek prędkości β</td><td id="rB"></td></tr>
+        <tr><td style="color:var(--a)">Przyspieszenie a</td><td id="rA"></td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Wyniki całego rzutu</h2>
+      <table>
+        <tr><td>Czas lotu T</td><td id="oT"></td></tr>
+        <tr><td>Wysokość maksymalna H</td><td id="oH"></td></tr>
+        <tr><td>Zasięg Z</td><td id="oZ"></td></tr>
+        <tr><td>Prędkość przy upadku</td><td id="oVk"></td></tr>
+      </table>
+    </div>
+  </div>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const DEG = Math.PI / 180;
+
+  // ---------- Formatowanie liczb po polsku (przecinek dziesiętny) ----------
+  const fmt = (x, d = 2) => {
+    if (!isFinite(x)) return "—";
+    if (Math.abs(x) < 0.5 * Math.pow(10, -d)) x = 0;
+    return x.toFixed(d).replace(".", ",").replace("-", "−");
+  };
+
+  // ---------- Stan ----------
+  const P = {};            // parametry i wielkości wyliczone
+  let t = 0;
+  let running = false;
+  let lastTime = null;
+
+  const sliders = ["v0", "alpha", "h0", "g", "tempo"];
+
+  function readParams() {
+    P.v0 = +$("v0").value;
+    P.alpha = +$("alpha").value;
+    P.h0 = +$("h0").value;
+    P.g = +$("g").value;
+    P.tempo = +$("tempo").value;
+
+    const a = P.alpha * DEG;
+    P.vx0 = P.v0 * Math.cos(a);
+    P.vy0 = P.v0 * Math.sin(a);
+    if (P.alpha === 90) P.vx0 = 0;
+    P.delta = P.vy0 * P.vy0 + 2 * P.g * P.h0;
+    P.T = (P.vy0 + Math.sqrt(P.delta)) / P.g;
+    P.tH = P.vy0 > 0 ? P.vy0 / P.g : 0;
+    P.H = P.h0 + (P.vy0 > 0 ? P.vy0 * P.vy0 / (2 * P.g) : 0);
+    P.Z = P.vx0 * P.T;
+    const vyEnd = P.vy0 - P.g * P.T;
+    P.vEnd = Math.hypot(P.vx0, vyEnd);
+    P.vyEnd = vyEnd;
+
+    $("v0Out").textContent = fmt(P.v0, 1) + " m/s";
+    $("alphaOut").textContent = P.alpha + "°";
+    $("h0Out").textContent = fmt(P.h0, 1) + " m";
+    $("gOut").textContent = fmt(P.g, 2) + " m/s²";
+    $("tempoOut").textContent = fmt(P.tempo, 1) + "×";
+  }
+
+  const pos = tt => ({
+    x: P.vx0 * tt,
+    y: P.h0 + P.vy0 * tt - 0.5 * P.g * tt * tt
+  });
+  const vel = tt => ({ x: P.vx0, y: P.vy0 - P.g * tt });
+
+  // ---------- Płótna (obsługa ekranów o wysokiej rozdzielczości) ----------
+  const sim = $("sim"), gr = $("graph");
+  const sctx = sim.getContext("2d"), gctx = gr.getContext("2d");
+  function fit(c, ctx) {
+    const dpr = window.devicePixelRatio || 1;
+    const r = c.getBoundingClientRect();
+    c.width = Math.round(r.width * dpr);
+    c.height = Math.round(r.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { W: r.width, H: r.height };
+  }
+  let SD = fit(sim, sctx), GD = fit(gr, gctx);
+  window.addEventListener("resize", () => { SD = fit(sim, sctx); GD = fit(gr, gctx); draw(); });
+
+  // „Ładny” krok siatki: 1, 2 lub 5 razy potęga dziesięciu
+  function niceStep(range, lines) {
+    const raw = range / lines;
+    const p = Math.pow(10, Math.floor(Math.log10(raw)));
+    const m = raw / p;
+    return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p;
+  }
+
+  function arrow(ctx, x1, y1, x2, y2, color, width = 2.5, dashed = false) {
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    if (len < 2) return;
+    const ang = Math.atan2(y2 - y1, x2 - x1);
+    const head = Math.min(11, len * 0.45);
+    ctx.save();
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width;
+    if (dashed) ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2 - head * 0.8 * Math.cos(ang), y2 - head * 0.8 * Math.sin(ang));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - head * Math.cos(ang - 0.4), y2 - head * Math.sin(ang - 0.4));
+    ctx.lineTo(x2 - head * Math.cos(ang + 0.4), y2 - head * Math.sin(ang + 0.4));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function label(ctx, text, x, y, color, align = "left") {
+    ctx.save();
+    ctx.font = "600 13px Segoe UI, system-ui, sans-serif";
+    ctx.textAlign = align;
+    ctx.lineWidth = 4; ctx.strokeStyle = "rgba(255,255,255,0.9)";
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = color; ctx.fillText(text, x, y);
+    ctx.restore();
+  }
+
+  // ---------- Rysowanie animacji ----------
+  function drawSim() {
+    const { W, H } = SD, ctx = sctx;
+    ctx.clearRect(0, 0, W, H);
+    const padL = 56, padR = 100, padT = 30, padB = 80;
+
+    const worldW = Math.max(P.Z, P.H * 0.6, 1) * 1.1;
+    const worldH = Math.max(P.H, 1) * 1.18;
+    const s = Math.min((W - padL - padR) / worldW, (H - padT - padB) / worldH);
+    const ox = padL, oy = H - padB;
+    const X = x => ox + x * s, Y = y => oy - y * s;
+
+    // Siatka i osie
+    const visW = (W - padL - padR) / s, visH = (H - padT - padB) / s;
+    const step = niceStep(Math.max(visW, visH), 8);
+    ctx.font = "12px Segoe UI, system-ui, sans-serif";
+    ctx.fillStyle = "#6b7280"; ctx.strokeStyle = "#e6e9f0"; ctx.lineWidth = 1;
+    ctx.textAlign = "center";
+    for (let gx = 0; gx <= visW + 1e-9; gx += step) {
+      ctx.beginPath(); ctx.moveTo(X(gx), Y(0)); ctx.lineTo(X(gx), padT - 10); ctx.stroke();
+      ctx.fillText(fmt(gx, step < 1 ? 1 : 0), X(gx), oy + 16);
+    }
+    ctx.textAlign = "right";
+    for (let gy = 0; gy <= visH + 1e-9; gy += step) {
+      ctx.beginPath(); ctx.moveTo(X(0), Y(gy)); ctx.lineTo(W - padR + 10, Y(gy)); ctx.stroke();
+      ctx.fillText(fmt(gy, step < 1 ? 1 : 0), ox - 8, Y(gy) + 4);
+    }
+    ctx.fillStyle = "#374151"; ctx.textAlign = "right";
+    ctx.fillText("x [m]", W - 6, oy + 30);
+    ctx.textAlign = "left";
+    ctx.fillText("y [m]", 6, padT - 14);
+
+    // Ziemia
+    ctx.fillStyle = "#e8e2d3";
+    ctx.fillRect(0, oy, W, H - oy);
+    ctx.strokeStyle = "#8b7d5c"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(W, oy); ctx.stroke();
+
+    // Podwyższenie startowe
+    if (P.h0 > 0) {
+      ctx.fillStyle = "#c9cfdc";
+      ctx.fillRect(X(0) - 14, Y(P.h0), 14, P.h0 * s);
+      ctx.strokeStyle = "#8a93a8"; ctx.lineWidth = 1;
+      ctx.strokeRect(X(0) - 14, Y(P.h0), 14, P.h0 * s);
+    }
+
+    // Przewidywany tor
+    const N = 220;
+    if ($("chkPred").checked) {
+      ctx.save();
+      ctx.strokeStyle = "#9aa6c4"; ctx.lineWidth = 1.5; ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) {
+        const p = pos(P.T * i / N);
+        i ? ctx.lineTo(X(p.x), Y(p.y)) : ctx.moveTo(X(p.x), Y(p.y));
+      }
+      ctx.stroke(); ctx.restore();
+
+      // Oznaczenia H i Z
+      if (P.vy0 > 0.01) {
+        const top = pos(P.tH);
+        ctx.save(); ctx.strokeStyle = "#b8bfd0"; ctx.setLineDash([3, 4]);
+        ctx.beginPath(); ctx.moveTo(X(top.x), Y(top.y)); ctx.lineTo(X(top.x), oy); ctx.stroke();
+        ctx.restore();
+        label(ctx, "H = " + fmt(P.H) + " m", X(top.x) - 10, Y(top.y) - 10, "#4b5563", "right");
+      }
+      if (P.Z > 0.01) {
+        label(ctx, "Z = " + fmt(P.Z) + " m", X(P.Z) + 10, oy - 12, "#4b5563", "left");
+      }
+    }
+
+    // Ślad
+    if ($("chkTrail").checked && t > 0) {
+      ctx.save();
+      ctx.strokeStyle = "#2f4a8a"; ctx.lineWidth = 3;
+      ctx.beginPath();
+      const n = Math.max(2, Math.ceil(N * t / Math.max(P.T, 1e-6)));
+      for (let i = 0; i <= n; i++) {
+        const p = pos(t * i / n);
+        i ? ctx.lineTo(X(p.x), Y(p.y)) : ctx.moveTo(X(p.x), Y(p.y));
+      }
+      ctx.stroke(); ctx.restore();
+    }
+
+    // Skala strzałek: najdłuższa możliwa prędkość ma ok. 110 px
+    const vMax = Math.max(P.v0, P.vEnd, 0.001);
+    const kv = 90 / vMax;
+    const ka = 55 / 9.81;
+
+    // Stroboskop: położenia i prędkości w 10 równych odstępach czasu
+    if ($("chkStrobe").checked) {
+      for (let i = 0; i <= 10; i++) {
+        const ti = P.T * i / 10;
+        if (ti > t + 1e-9) break;
+        const p = pos(ti), v = vel(ti);
+        ctx.fillStyle = "rgba(60,70,90,0.35)";
+        ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), 5, 0, 2 * Math.PI); ctx.fill();
+        arrow(ctx, X(p.x), Y(p.y), X(p.x) + v.x * kv, Y(p.y) - v.y * kv, "rgba(209,52,59,0.4)", 1.8);
+      }
+    }
+
+    // Ciało i wektory
+    const p = pos(t), v = vel(t);
+    const bx = X(p.x), by = Y(p.y);
+
+    if ($("chkAcc").checked) {
+      arrow(ctx, bx, by, bx, by + P.g * ka, "#1f8a4c", 3);
+      label(ctx, "a = g", bx + 8, by + P.g * ka - 2, "#1f8a4c");
+    }
+    if ($("chkComp").checked) {
+      arrow(ctx, bx, by, bx + v.x * kv, by, "#e07b00", 2.2, true);
+      arrow(ctx, bx, by, bx, by - v.y * kv, "#7b3fb8", 2.2, true);
+      if (Math.abs(v.x * kv) > 18) label(ctx, "vₓ", bx + v.x * kv + 4, by + 16, "#e07b00");
+      if (Math.abs(v.y * kv) > 18) label(ctx, "v_y", bx - 30, by - v.y * kv + 4, "#7b3fb8");
+      // Linie dopełniające prostokąt składowych
+      ctx.save(); ctx.strokeStyle = "rgba(120,120,140,0.45)"; ctx.setLineDash([2, 3]); ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(bx + v.x * kv, by); ctx.lineTo(bx + v.x * kv, by - v.y * kv);
+      ctx.moveTo(bx, by - v.y * kv); ctx.lineTo(bx + v.x * kv, by - v.y * kv);
+      ctx.stroke(); ctx.restore();
+    }
+    arrow(ctx, bx, by, bx + v.x * kv, by - v.y * kv, "#d1343b", 3.2);
+    label(ctx, "v", bx + v.x * kv + 6, by - v.y * kv - 6, "#d1343b");
+
+    ctx.fillStyle = "#1d2230";
+    ctx.beginPath(); ctx.arc(bx, by, 7, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(bx - 2, by - 2, 2, 0, 2 * Math.PI); ctx.fill();
+
+    if (t >= P.T - 1e-9 && P.T > 0) label(ctx, "Upadek!", bx - 12, by - 28, "#1d2230", "right");
+  }
+
+  // ---------- Rysowanie wykresu v(t) ----------
+  function drawGraph() {
+    const { W, H } = GD, ctx = gctx;
+    ctx.clearRect(0, 0, W, H);
+    const padL = 56, padR = 130, padT = 18, padB = 34;
+    const Tm = Math.max(P.T, 1e-3);
+    const vTop = Math.max(P.v0, P.vEnd, P.vx0, P.vy0, 1) * 1.08;
+    const vBot = Math.min(0, P.vyEnd) * 1.08;
+    const X = tt => padL + (tt / Tm) * (W - padL - padR);
+    const Y = vv => padT + (vTop - vv) / (vTop - vBot) * (H - padT - padB);
+
+    // Siatka
+    ctx.font = "12px Segoe UI, system-ui, sans-serif";
+    ctx.strokeStyle = "#e6e9f0"; ctx.fillStyle = "#6b7280"; ctx.lineWidth = 1;
+    const sv = niceStep(vTop - vBot, 6);
+    ctx.textAlign = "right";
+    for (let vv = Math.ceil(vBot / sv) * sv; vv <= vTop; vv += sv) {
+      ctx.beginPath(); ctx.moveTo(padL, Y(vv)); ctx.lineTo(W - padR, Y(vv)); ctx.stroke();
+      ctx.fillText(fmt(vv, sv < 1 ? 1 : 0), padL - 8, Y(vv) + 4);
+    }
+    const st = niceStep(Tm, 8);
+    ctx.textAlign = "center";
+    for (let tt = 0; tt <= Tm + 1e-9; tt += st) {
+      ctx.beginPath(); ctx.moveTo(X(tt), padT); ctx.lineTo(X(tt), H - padB); ctx.stroke();
+      ctx.fillText(fmt(tt, st < 1 ? 1 : 0), X(tt), H - padB + 16);
+    }
+    // Oś v = 0
+    ctx.strokeStyle = "#7a8296"; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(padL, Y(0)); ctx.lineTo(W - padR, Y(0)); ctx.stroke();
+    ctx.fillStyle = "#374151";
+    ctx.textAlign = "center"; ctx.fillText("t [s]", (padL + W - padR) / 2, H - 4);
+    ctx.save(); ctx.translate(14, (padT + H - padB) / 2); ctx.rotate(-Math.PI / 2);
+    ctx.fillText("v [m/s]", 0, 0); ctx.restore();
+
+    // Krzywe
+    const series = [
+      { f: tt => P.vx0, c: "#e07b00", name: "vₓ(t)", dash: [] },
+      { f: tt => P.vy0 - P.g * tt, c: "#7b3fb8", name: "v_y(t)", dash: [] },
+      { f: tt => Math.hypot(P.vx0, P.vy0 - P.g * tt), c: "#d1343b", name: "|v|(t)", dash: [6, 4] }
+    ];
+    const N = 200;
+    series.forEach((s, k) => {
+      ctx.save();
+      ctx.strokeStyle = s.c; ctx.lineWidth = 2.2; ctx.setLineDash(s.dash);
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) {
+        const tt = Tm * i / N;
+        i ? ctx.lineTo(X(tt), Y(s.f(tt))) : ctx.moveTo(X(tt), Y(s.f(tt)));
+      }
+      ctx.stroke(); ctx.restore();
+      // Legenda
+      const ly = padT + 14 + k * 22;
+      ctx.save(); ctx.strokeStyle = s.c; ctx.lineWidth = 3; ctx.setLineDash(s.dash);
+      ctx.beginPath(); ctx.moveTo(W - padR + 14, ly - 4); ctx.lineTo(W - padR + 40, ly - 4); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = "#1d2230"; ctx.textAlign = "left";
+      ctx.fillText(s.name, W - padR + 46, ly);
+    });
+
+    // Znacznik chwili t
+    ctx.save();
+    ctx.strokeStyle = "#1d2230"; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(X(t), padT); ctx.lineTo(X(t), H - padB); ctx.stroke();
+    ctx.restore();
+    series.forEach(s => {
+      ctx.fillStyle = s.c;
+      ctx.beginPath(); ctx.arc(X(t), Y(s.f(t)), 4.5, 0, 2 * Math.PI); ctx.fill();
+    });
+    // Szczyt toru: v_y = 0
+    if (P.vy0 > 0.01) {
+      ctx.fillStyle = "#4b5563"; ctx.textAlign = "left";
+      ctx.fillText("szczyt: v_y = 0", X(P.tH) + 6, Y(0) - 6);
+    }
+  }
+
+  // ---------- Odczyty liczbowe ----------
+  function updateReadouts() {
+    const p = pos(t), v = vel(t);
+    const sp = Math.hypot(v.x, v.y);
+    $("rT").textContent = fmt(t) + " s";
+    $("rX").textContent = fmt(p.x) + " m";
+    $("rY").textContent = fmt(Math.max(p.y, 0)) + " m";
+    $("rVx").textContent = fmt(v.x) + " m/s";
+    $("rVy").textContent = fmt(v.y) + " m/s";
+    $("rV").textContent = fmt(sp) + " m/s";
+    $("rB").textContent = sp > 1e-9 ? fmt(Math.atan2(v.y, v.x) / DEG, 1) + "°" : "—";
+    $("rA").textContent = fmt(P.g) + " m/s² ↓";
+  }
+
+  function updateResults() {
+    $("oT").textContent = fmt(P.T) + " s";
+    $("oH").textContent = fmt(P.H) + " m";
+    $("oZ").textContent = fmt(P.Z) + " m";
+    $("oVk").textContent = fmt(P.vEnd) + " m/s";
+
+    const s = fmt(Math.sin(P.alpha * DEG), 3), c = fmt(Math.cos(P.alpha * DEG), 3);
+    $("fT").innerHTML = `T = (v₀sin α + √(v₀²sin²α + 2gh₀)) / g = (${fmt(P.v0, 1)}·${s} + √${fmt(P.delta)}) / ${fmt(P.g)} = <b>${fmt(P.T)} s</b>`;
+    $("fH").innerHTML = `H = h₀ + v₀²sin²α / (2g) = ${fmt(P.h0, 1)} + ${fmt(P.v0, 1)}²·${s}² / (2·${fmt(P.g)}) = <b>${fmt(P.H)} m</b>`;
+    $("fZ").innerHTML = `Z = v₀cos α · T = ${fmt(P.v0, 1)}·${c}·${fmt(P.T)} = <b>${fmt(P.Z)} m</b>`;
+    if (P.alpha < 90) {
+      const A = Math.tan(P.alpha * DEG);
+      const B = P.g / (2 * P.vx0 * P.vx0);
+      $("fTor").innerHTML = `Tor: y(x) = h₀ + x·tg α − g x² / (2v₀²cos²α) = ${fmt(P.h0, 1)} + ${fmt(A, 3)}·x − ${fmt(B, 4)}·x²`;
+    } else {
+      $("fTor").innerHTML = `Tor: dla α = 90° ciało porusza się tylko w pionie (x = 0).`;
+    }
+  }
+
+  function draw() {
+    drawSim();
+    drawGraph();
+    updateReadouts();
+  }
+
+  // ---------- Pętla animacji ----------
+  function setRunning(r) {
+    running = r;
+    $("btnPlay").textContent = r ? "⏸ Pauza" : "▶ Start";
+    lastTime = null;
+  }
+
+  function frame(now) {
+    if (running) {
+      if (lastTime !== null) {
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        t += dt * P.tempo;
+        if (t >= P.T) { t = P.T; setRunning(false); }
+      }
+      lastTime = now;
+    }
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- Zdarzenia ----------
+  function restart() {
+    readParams();
+    updateResults();
+    t = 0;
+    setRunning(false);
+  }
+
+  sliders.forEach(id => {
+    $(id).addEventListener("input", () => {
+      if (id === "tempo") { readParams(); return; }   // tempo nie przerywa rzutu
+      restart();
+    });
+  });
+
+  $("btnPlay").addEventListener("click", () => {
+    if (!running && t >= P.T - 1e-9) t = 0;   // po upadku Start rzuca od nowa
+    setRunning(!running);
+  });
+  $("btnReset").addEventListener("click", () => { t = 0; setRunning(false); });
+  $("btnStep").addEventListener("click", () => {
+    setRunning(false);
+    t = Math.min(t + 0.05, P.T);
+  });
+  document.querySelectorAll("button[data-g]").forEach(b => {
+    b.addEventListener("click", () => { $("g").value = b.dataset.g; restart(); });
+  });
+  $("btnHoriz").addEventListener("click", () => {
+    $("alpha").value = 0;
+    if (+$("h0").value === 0) $("h0").value = 20;   // rzut poziomy wymaga wysokości
+    restart();
+  });
+  $("btn45").addEventListener("click", () => { $("alpha").value = 45; restart(); });
+  document.querySelectorAll(".checks input").forEach(c => c.addEventListener("change", draw));
+
+  document.addEventListener("keydown", e => {
+    if (e.code === "Space" && e.target.tagName !== "INPUT" && e.target.tagName !== "BUTTON") {
+      e.preventDefault();
+      $("btnPlay").click();
+    }
+  });
+
+  restart();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
