@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Triplanar Coordinate Mapping: A Closer Look</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+<h1>Triplanar Coordinate Mapping</h1>
+<p class="subtitle">How to texture a 3D surface from three directions at once, without UV unwrapping</p>
+</header>
+
+<main>
+
+<nav aria-label="Contents">
+<ol>
+<li><a href="#idea">The basic idea</a></li>
+<li><a href="#steps">How it works, step by step</a></li>
+<li><a href="#weights">The blend weights and why they add up to 1</a></li>
+<li><a href="#comparison">Triplanar mapping compared with UV mapping</a></li>
+<li><a href="#limits">Limitations</a></li>
+<li><a href="#blender">Triplanar mapping in Blender</a></li>
+</ol>
+</nav>
+
+<section id="idea">
+<h2>1. The basic idea</h2>
+<p>
+Normally a 2D image is placed on a 3D model through <strong>UV coordinates</strong>: the
+surface is cut and flattened, like peeling an orange and laying the peel on a table. This
+takes time, and it is not possible at all for shapes that change, such as procedurally
+generated terrain.
+</p>
+<p>
+Triplanar mapping skips the unwrapping. It uses the position of each point in space as
+texture coordinates. The texture is projected three times, once along each main axis
+(X, Y and Z), in the way a slide projector throws a picture onto a wall. The three results
+are then mixed according to the direction the surface faces at that point.
+</p>
+
+<figure>
+<img src="triplanar-sphere.png" width="1320" height="506"
+     alt="Three spheres side by side. The first is coloured red, green and blue to show which projection dominates. The second has a checker pattern that keeps even squares everywhere, with soft blurred bands where projections meet. The third uses only a top-down projection, so its checker squares stretch into long stripes on the sides.">
+<figcaption>
+Figure 1. Left: the blend weights of each projection on a sphere (red = X, green = Y, blue = Z).
+Middle: a checker texture with triplanar mapping. Right: the same texture with only one
+projection from above, which stretches badly where the surface turns sideways.
+</figcaption>
+</figure>
+</section>
+
+<section id="steps">
+<h2>2. How it works, step by step</h2>
+<ol>
+<li>Take the position <var>p</var> = (<var>x</var>, <var>y</var>, <var>z</var>) of the point,
+    usually in object space so the texture moves with the object.</li>
+<li>Read the texture three times, each time using two of the three coordinates
+    (see the table below). Each read is a flat projection along one axis.</li>
+<li>Take the surface normal <var>n</var>, the unit-length arrow pointing straight out of
+    the surface, and compute a weight for each projection from it.</li>
+<li>Multiply each of the three colours by its weight and add them together.</li>
+</ol>
+
+<table>
+<caption>Table 1. What each projection uses</caption>
+<thead>
+<tr>
+<th scope="col">Projection axis</th>
+<th scope="col">Texture coordinates</th>
+<th scope="col">Ignored coordinate</th>
+<th scope="col">Faces it covers best</th>
+<th scope="col">Weight</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>X</td>
+<td>(<var>y</var>, <var>z</var>)</td>
+<td><var>x</var></td>
+<td>Left and right sides</td>
+<td><var>w</var><sub>x</sub></td>
+</tr>
+<tr>
+<td>Y</td>
+<td>(<var>x</var>, <var>z</var>)</td>
+<td><var>y</var></td>
+<td>Front and back sides</td>
+<td><var>w</var><sub>y</sub></td>
+</tr>
+<tr>
+<td>Z</td>
+<td>(<var>x</var>, <var>y</var>)</td>
+<td><var>z</var></td>
+<td>Top and bottom</td>
+<td><var>w</var><sub>z</sub></td>
+</tr>
+</tbody>
+</table>
+
+<p>
+The "ignored coordinate" column explains the stretching in Figure 1. A projection along
+Z cannot see changes in <var>z</var>. On a wall that rises straight up, only <var>z</var>
+changes as you climb, so the Z projection returns the same colour all the way up: the
+texture is smeared into stripes. The X or Y projection, which does see <var>z</var>, has to
+take over there.
+</p>
+</section>
+
+<section id="weights">
+<h2>3. The blend weights and why they add up to 1</h2>
+<p>
+The weight of each projection comes from the matching part of the normal
+<var>n</var> = (<var>n</var><sub>x</sub>, <var>n</var><sub>y</sub>, <var>n</var><sub>z</sub>).
+A common formula is:
+</p>
+
+<p class="formula">
+<var>w</var><sub>i</sub> =
+|<var>n</var><sub>i</sub>|<sup><var>k</var></sup> /
+( |<var>n</var><sub>x</sub>|<sup><var>k</var></sup> + |<var>n</var><sub>y</sub>|<sup><var>k</var></sup> + |<var>n</var><sub>z</sub>|<sup><var>k</var></sup> ),
+&nbsp; for <var>i</var> = <var>x</var>, <var>y</var>, <var>z</var>
+</p>
+
+<p>
+The absolute value | | is there because a face pointing down (<var>n</var><sub>z</sub> = &minus;1)
+should use the Z projection just as much as a face pointing up. The exponent <var>k</var>
+(often between 1 and 8) controls how sharp the transitions are. Raising a number between
+0 and 1 to a higher power makes the small values shrink much faster than the large one,
+so the dominant axis wins more clearly.
+</p>
+
+<h3>Proof that the weights always sum to 1</h3>
+<p>
+Write <var>S</var> = |<var>n</var><sub>x</sub>|<sup><var>k</var></sup> + |<var>n</var><sub>y</sub>|<sup><var>k</var></sup> + |<var>n</var><sub>z</sub>|<sup><var>k</var></sup>.
+Since <var>n</var> has length 1, at least one of its parts is not zero, so <var>S</var> &gt; 0
+and the division is allowed. Then:
+</p>
+<p class="formula">
+<var>w</var><sub>x</sub> + <var>w</var><sub>y</sub> + <var>w</var><sub>z</sub>
+= ( |<var>n</var><sub>x</sub>|<sup><var>k</var></sup> + |<var>n</var><sub>y</sub>|<sup><var>k</var></sup> + |<var>n</var><sub>z</sub>|<sup><var>k</var></sup> ) / <var>S</var>
+= <var>S</var> / <var>S</var> = 1
+</p>
+<p>
+Each weight is also between 0 and 1, because its top is zero or positive and never larger
+than the whole sum <var>S</var>. So the final colour is a true average of the three samples.
+If all three samples have the same brightness, the result has exactly that brightness too,
+which is why the blend does not create dark or bright seams.
+</p>
+
+<h3>A worked example</h3>
+<p>
+Take a surface leaning at 45&deg; between the top and the right side:
+<var>n</var> = (0.707, 0, 0.707). With <var>k</var> = 4, the parts give
+0.707<sup>4</sup> &asymp; 0.25, 0 and 0.25, so <var>S</var> = 0.5. The weights are
+<var>w</var><sub>x</sub> = 0.5, <var>w</var><sub>y</sub> = 0 and <var>w</var><sub>z</sub> = 0.5:
+the X and Z projections are mixed in equal parts, as you would expect for a slope exactly
+halfway between them.
+</p>
+</section>
+
+<section id="comparison">
+<h2>4. Triplanar mapping compared with UV mapping</h2>
+<table>
+<caption>Table 2. Strengths and weaknesses of each approach</caption>
+<thead>
+<tr>
+<th scope="col">Property</th>
+<th scope="col">UV mapping</th>
+<th scope="col">Triplanar mapping</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Needs unwrapping</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Visible seams</td>
+<td>Along UV cuts</td>
+<td>None, but soft blend zones</td>
+</tr>
+<tr>
+<td>Texture reads per point</td>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Painting unique detail (faces, labels)</td>
+<td>Easy</td>
+<td>Not practical</td>
+</tr>
+<tr>
+<td>Best suited to</td>
+<td>Characters, props with painted textures</td>
+<td>Rock, terrain, concrete, other repeating materials</td>
+</tr>
+</tbody>
+</table>
+</section>
+
+<section id="limits">
+<h2>5. Limitations</h2>
+<ul>
+<li><strong>Ghosting in blend zones.</strong> Where two projections mix, two different
+    images are laid over each other. This is visible as the soft, doubled bands in the middle
+    sphere of Figure 1. A larger <var>k</var> narrows these bands.</li>
+<li><strong>Cost.</strong> Three texture reads instead of one, which matters in real-time
+    rendering such as games.</li>
+<li><strong>Mirroring.</strong> Opposite faces (for example left and right) share one
+    projection, so text or directional patterns appear mirrored on one of them.</li>
+<li><strong>Normal maps.</strong> A normal map read this way must have its directions
+    rotated to match each projection, otherwise lighting looks wrong.</li>
+<li><strong>Moving objects.</strong> If world-space coordinates are used, the texture stays
+    fixed in space and "slides" over an object that moves. Object-space coordinates avoid this.</li>
+</ul>
+
+<p class="note">
+<strong>Tip:</strong> triplanar mapping works best with seamless, non-directional textures
+such as stone, moss or noise. These hide the blend zones well.
+</p>
+</section>
+
+<section id="blender">
+<h2>6. Triplanar mapping in Blender</h2>
+<p>
+In Blender's shader editor, the Image Texture node has a <strong>Projection</strong>
+setting. Choosing <strong>Box</strong> turns on triplanar mapping, and the
+<strong>Blend</strong> value beside it sets how soft the transitions are (0 gives hard
+edges). Connect the <strong>Object</strong> or <strong>Generated</strong> output of a
+Texture Coordinate node to the image's <code>Vector</code> input so the projection follows
+the object. Full details are on the
+<a href="https://docs.blender.org/manual/en/latest/render/shader_nodes/textures/image.html">Blender manual page for the Image Texture node</a>.
+</p>
+</section>
+
+</main>
+
+<footer>
+<p>Figure 1 was rendered for this page with a short script using the weight formula above, with <var>k</var> = 4.</p>
+</footer>
+
+</body>
+</html>
